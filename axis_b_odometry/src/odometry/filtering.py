@@ -26,3 +26,25 @@ def voxel_downsample(points: np.ndarray, voxel_size: float) -> np.ndarray:
 
     return mean_voxels
 
+
+
+def crop_range(points: np.ndarray, max_range: float, min_range: float = 0.0) -> np.ndarray:
+    """Keep only the points whose distance to the sensor is between min_range and max_range.
+
+    The sensor is the origin (0, 0, 0) of every scan, so the distance of a point is the
+    length of its (x, y, z) vector.
+
+    - max_range (80 m in our pipeline): far points are noisy, and a small angle error
+      becomes a large position error far away.
+    - min_range (a few metres): very close points usually hit the vehicle itself, which
+      moves with the sensor and would tell ICP that "nothing moved".
+
+    Args:
+        points: (N, 3) array of x, y, z coordinates in metres.
+        max_range: keep points at most this far from the sensor, in metres.
+        min_range: drop points closer than this to the sensor, in metres.
+
+    Returns:
+        (M, 3) array with M <= N, the points inside the range, in their original order.
+    """
+    raise NotImplementedError("Your turn! See lesson 02.")

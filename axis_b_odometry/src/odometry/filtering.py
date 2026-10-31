@@ -62,3 +62,35 @@ def crop_range(points: np.ndarray, max_range: float, min_range: float = 0.0) -> 
     mask = (distances >= min_range) & (distances <= max_range)
 
     return points[mask]
+
+def segment_ground(
+    points: np.ndarray,
+    distance_threshold: float = 0.2,
+    max_iterations: int = 100,
+    max_tilt_deg: float = 20.0,
+    seed: int | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Find the ground plane with RANSAC and mark which points belong to it.
+
+    RANSAC loop, repeated max_iterations times:
+        1. pick 3 random points and compute the plane through them;
+        2. skip the plane if it is tilted more than max_tilt_deg from horizontal
+           (a wall is a big plane too, but it is not the ground);
+        3. count the points closer than distance_threshold to the plane (inliers);
+        4. keep the plane with the most inliers.
+
+    The plane is a*x + b*y + c*z + d = 0, with (a, b, c) a unit normal pointing up (c > 0).
+
+    Args:
+        points: (N, 3) array of x, y, z coordinates in metres, N >= 3.
+        distance_threshold: max distance from the plane to count as ground, in metres.
+        max_iterations: number of random planes to try.
+        max_tilt_deg: max angle between the plane normal and the vertical axis z.
+        seed: random seed, so the result is reproducible.
+
+    Returns:
+        plane: (4,) array [a, b, c, d].
+        ground_mask: (N,) boolean array, True for ground points.
+            Use points[~ground_mask] to keep only the non-ground points.
+    """
+    raise NotImplementedError("Your turn! See lesson 03.")

@@ -47,4 +47,18 @@ def crop_range(points: np.ndarray, max_range: float, min_range: float = 0.0) -> 
     Returns:
         (M, 3) array with M <= N, the points inside the range, in their original order.
     """
-    raise NotImplementedError("Your turn! See lesson 02.")
+    points = np.asarray(points, dtype=float)
+
+    if max_range <= 0:
+        raise ValueError(f"max_range must be positive, got {max_range}")
+    if min_range < 0:
+        raise ValueError(f"min_range cannot be negative, got {min_range}")
+    if min_range >= max_range:
+        raise ValueError(f"min_range ({min_range}) must be smaller than max_range ({max_range})")
+
+
+    distances = np.sqrt(np.sum(points**2, axis=1))
+
+    mask = (distances >= min_range) & (distances <= max_range)
+
+    return points[mask]

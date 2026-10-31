@@ -1,0 +1,35 @@
+# --- Data and results (large, reproducible, never versioned) ---
+data/*
+!data/README.md
+results/
+*.mat
+*.pcd
+*.ply
+*.bag
+*.db3
+*.mcap
+*.bin
+
+# --- Third-party papers (listed with links in docs/references.md) ---
+docs/papers/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- MATLAB ---
+*.asv
+slprj/
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

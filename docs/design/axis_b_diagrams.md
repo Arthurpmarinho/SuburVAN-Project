@@ -12,6 +12,7 @@ If you change a diagram here, update the same diagram in `axis_b_architecture.md
 flowchart LR
     L[LiDARs 1..N] --> A[Axis A: sync + fuse]
     IMU[IMU: accel + gyro] --> A
+    GPS[Low-quality GPS] -.->|weak anchor| C
     subgraph Phase1 [Phase 1: build the map]
         A -->|"Format 1: cloud + per-point time + IMU"| B[Axis B: odometry]
         B -->|"Format 2: keyframes"| C[Axis C: loop closure + map]

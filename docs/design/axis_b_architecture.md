@@ -1,6 +1,6 @@
 # Axis B — Odometry architecture
 
-**Status: DRAFT v3 (2026-11-03).** Owner: Axis B.
+**Status: DRAFT v4 (2026-11-03).** Owner: Axis B.
 Built step by step in design sessions, then reviewed by a critic/judge pass.
 Interface details live in [`docs/interfaces/`](../interfaces/). This file explains *how* Axis B works and *why*.
 
@@ -21,6 +21,7 @@ The van drives a closed circuit. Phase 1 builds a map. Phase 2 localises against
 flowchart LR
     L[LiDARs 1..N] --> A[Axis A: sync + fuse]
     IMU[IMU: accel + gyro] --> A
+    GPS[Low-quality GPS] -.->|weak anchor| C
     subgraph Phase1 [Phase 1: build the map]
         A -->|"Format 1: cloud + per-point time + IMU"| B[Axis B: odometry]
         B -->|"Format 2: keyframes"| C[Axis C: loop closure + map]
@@ -34,10 +35,12 @@ flowchart LR
 
 | Topic | Decision |
 |---|---|
-| Sensors | LiDARs are the main sensor (more can be added later). One IMU (accelerometer + gyroscope), not fully trusted. **No GPS.** |
-| Absolute anchor | None. The map frame is the first pose of Axis B. Drift is corrected only by Axis C (loop closure on the closed circuit). |
+| Sensors | LiDARs are the main sensor (more can be added later). One IMU (accelerometer + gyroscope), not fully trusted. One low-quality GPS (metre-level error). |
+| Absolute anchor | The map frame is the first pose of Axis B. Drift is corrected by Axis C, mainly by loop closure on the closed circuit. The GPS is only a weak anchor and sanity check in C; **Axis B does not use the GPS**. |
 | Data flow | Forward only. Axis B never receives corrections from C. |
-| Hardware | Mapping and localisation both run on the onboard computer (not at the same time). Budget: < 100 ms per scan. Fallback: record during mapping and run B afterwards. |
+| Hardware | Mapping and localisation both run on the onboard computer (not at the same time). Mapping runs **live**. Budget: < 100 ms per scan. Fallback: record during mapping and run B afterwards. |
+| Data and middleware | ROS. Clouds arrive as `sensor_msgs/PointCloud2`, recorded in rosbags. |
+| Language | Python first (NumPy), port to C++ later where timing requires it. |
 
 ---
 
@@ -95,6 +98,8 @@ Each decision with the reason behind it.
 7. **Keyframe 2 m / 30°.** Starting values, tuned later. They are part of the Format 2 contract, so they must be agreed with Axis C.
 8. **ICP failure → keep the prediction and flag *degraded*.** Axis C can down-weight those keyframes.
 9. **All tunable numbers live in a config file**, so experiments only change one file.
+10. **The core of Axis B does not depend on ROS.** A small adapter converts each `PointCloud2` into a `Scan`; the rest of B only knows `Scan`. Offline, the adapter reads rosbags with the Python `rosbags` library (no ROS install needed). On the vehicle, the same adapter sits inside a ROS node. If the input format changes, only the adapter changes.
+11. **Python first, C++ later.** Same classes and methods in both languages, so the port is class by class. Heavy parts use compiled libraries from Python (NumPy, SciPy KD-tree) before rewriting. Timing is measured on the onboard computer early; the first blocks to port are the ones over budget, and `ScanFilter` (reused by Axis D).
 
 ---
 
@@ -243,7 +248,7 @@ A pose is a 4×4 matrix `T_map_vehicle`: it takes a point measured by the van an
 ## 5. Open questions for the team
 
 **Format 1 (A → B)**
-- ~~Are per-point timestamps provided?~~ **Yes** (2026-11-03). Still open: is the scan stamp the start, middle or end of the sweep?
+- ~~Are per-point timestamps provided?~~ **Yes** (2026-11-03). Which `PointCloud2` field holds them, and in which unit? (Depends on the LiDAR model, still unknown: Velodyne `time` in s, Ouster `t` in ns, Livox `timestamp`.) Still open: is the scan stamp the start, middle or end of the sweep?
 - Vehicle frame convention (x forward, y left, z up?) and origin. Does A already remove the van's body?
 - Does the IMU go through A? Units, rate, LiDAR–IMU calibration and time offset?
 - How is a LiDAR dropout signalled?
@@ -251,11 +256,12 @@ A pose is a 4×4 matrix `T_map_vehicle`: it takes a point measured by the van an
 **Format 2 (B → C)**
 - Is the pose convention in 4.4 OK for C?
 - ~~Keyframe 2 m / 30°?~~ **C agrees** (2026-11-03), kept as config values so they can change.
-- Should the keyframe cloud keep the ground? (Scan Context uses height structure.)
+- ~~Should the keyframe cloud keep the ground?~~ **Yes** (2026-11-03).
 - Does C need the relative pose of every scan, or only keyframe poses?
 
 **Team**
-- Must mapping run live on the onboard computer, or can phase 1 run offline?
+- ~~Must mapping run live?~~ **Yes, live** (2026-11-03).
+- ROS 1 or ROS 2? (ROS 2 assumed.)
 - Does the spec's ground removal apply to the ICP input, or only to the map?
-- Implementation language, given that Axis D reuses B's filter code.
-- Without GPS, what is the reference for the 5 cm accuracy target?
+- ~~Implementation language?~~ **Python first, C++ later if needed** (2026-11-03).
+- With only a low-quality GPS, what is the reference for the 5 cm accuracy target?

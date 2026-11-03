@@ -49,7 +49,7 @@ flowchart LR
     CFG -.-> KF
 ```
 
-## 3. Data structures (UML classes)
+## 3. Data (UML classes)
 
 ```mermaid
 classDiagram
@@ -59,6 +59,12 @@ classDiagram
         point_times : N
         imu_samples : list, optional
     }
+    class RegistrationResult {
+        pose : T_map_vehicle 4x4
+        fitness
+        iterations
+        converged : bool
+    }
     class Keyframe {
         id
         timestamp
@@ -67,15 +73,105 @@ classDiagram
         fitness
         status : ok or degraded
     }
-    class OdometryState {
-        current_pose : 4x4
-        last_motion : 4x4
-        last_timestamp
-        local_map : voxel map
-        recent_errors : list
-        last_keyframe_pose : 4x4
-        scan_id
-        keyframe_id
-    }
     Scan ..> Keyframe : B turns some scans into
+```
+
+## 4. Blocks (UML classes)
+
+```mermaid
+classDiagram
+    class Odometry {
+        config
+        current_pose
+        scan_id
+        process(scan) Keyframe or None
+    }
+    class MotionPredictor {
+        last_motion
+        last_timestamp
+        predict(timestamp) motion
+        update(motion, timestamp)
+    }
+    class Deskewer {
+        deskew(scan, motion) points
+    }
+    class ScanFilter {
+        min_range, max_range
+        remove_ground : bool
+        voxel_size
+        apply(points) points
+    }
+    class Registration {
+        <<interface>>
+        register(points, local_map, guess, threshold) RegistrationResult
+    }
+    class KissIcp {
+        max_iterations
+        kernel : Geman-McClure
+    }
+    class AdaptiveThreshold {
+        recent_errors
+        value() threshold
+        update(guess, result)
+    }
+    class LocalMap {
+        voxels
+        max_distance, max_age
+        add(points, pose)
+        prune(pose, timestamp)
+    }
+    class KeyframeSelector {
+        max_distance, max_angle
+        last_keyframe_pose
+        next_id
+        select(pose, points, result) Keyframe or None
+    }
+    Odometry *-- MotionPredictor
+    Odometry *-- Deskewer
+    Odometry *-- ScanFilter
+    Odometry *-- Registration
+    Odometry *-- AdaptiveThreshold
+    Odometry *-- LocalMap
+    Odometry *-- KeyframeSelector
+    Registration <|.. KissIcp
+```
+
+## 5. One scan, step by step (UML sequence)
+
+```mermaid
+sequenceDiagram
+    participant A as Axis A
+    participant O as Odometry
+    participant MP as MotionPredictor
+    participant DS as Deskewer
+    participant F as ScanFilter
+    participant T as AdaptiveThreshold
+    participant R as Registration
+    participant LM as LocalMap
+    participant K as KeyframeSelector
+    participant C as Axis C
+    A->>O: process(scan)
+    O->>MP: predict(scan.timestamp)
+    MP-->>O: guess motion
+    O->>DS: deskew(scan, guess)
+    DS-->>O: points
+    O->>F: apply(points)
+    F-->>O: filtered points
+    O->>T: value()
+    T-->>O: threshold
+    O->>R: register(points, local map, guess, threshold)
+    R-->>O: result
+    alt ICP ok
+        O->>O: current_pose = result.pose
+        O->>T: update(guess, result)
+        O->>MP: update(motion, timestamp)
+        O->>LM: add(points, pose) and prune(pose, timestamp)
+    else ICP degraded
+        O->>O: current_pose = predicted pose, flag degraded
+    end
+    O->>K: select(pose, points, result)
+    opt moved > 2 m or turned > 30 deg
+        K-->>O: Keyframe
+        O-->>C: Keyframe (Format 2)
+    end
 ```

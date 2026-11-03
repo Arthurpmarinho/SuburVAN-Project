@@ -1,6 +1,6 @@
 # Axis B — Odometry architecture
 
-**Status: DRAFT v2 (2026-11-02).** Owner: Axis B.
+**Status: DRAFT v3 (2026-11-03).** Owner: Axis B.
 Built step by step in design sessions, then reviewed by a critic/judge pass.
 Interface details live in [`docs/interfaces/`](../interfaces/). This file explains *how* Axis B works and *why*.
 
@@ -8,7 +8,7 @@ Contents:
 1. [System overview](#1-system-overview)
 2. [Axis B pipeline](#2-axis-b-pipeline)
 3. [Design decisions](#3-design-decisions)
-4. [Data structures](#4-data-structures)
+4. [Data structures and classes](#4-data-structures-and-classes)
 5. [Open questions for the team](#5-open-questions-for-the-team)
 
 ---
@@ -98,7 +98,11 @@ Each decision with the reason behind it.
 
 ---
 
-## 4. Data structures
+## 4. Data structures and classes
+
+Decision: **each block is its own class and owns its own state** (object-oriented design). The `Odometry` class only calls the blocks in order. To swap a block (for example another ICP), write a new class with the same methods; nothing else changes.
+
+### 4.1 Data (what travels between blocks)
 
 ```mermaid
 classDiagram
@@ -108,6 +112,12 @@ classDiagram
         point_times : N
         imu_samples : list, optional
     }
+    class RegistrationResult {
+        pose : T_map_vehicle 4x4
+        fitness
+        iterations
+        converged : bool
+    }
     class Keyframe {
         id
         timestamp
@@ -116,37 +126,131 @@ classDiagram
         fitness
         status : ok or degraded
     }
-    class OdometryState {
-        current_pose : 4x4
-        last_motion : 4x4
-        last_timestamp
-        local_map : voxel map
-        recent_errors : list
-        last_keyframe_pose : 4x4
-        scan_id
-        keyframe_id
-    }
     Scan ..> Keyframe : B turns some scans into
 ```
 
-- `Scan` is what arrives from Axis A (Format 1).
-- `Keyframe` is what leaves for Axis C (Format 2).
-- `OdometryState` lists what B must remember between scans. **Still open:** keep it in one object, or split it so each block owns its own part (`LocalMap`, `AdaptiveThreshold`, `MotionPredictor`).
+- `Scan` arrives from Axis A (Format 1), with one timestamp per point.
+- `Keyframe` leaves for Axis C (Format 2).
 
-Proposed Format 2 convention (B side): pose = `T_map_vehicle` (p_map = T · p_vehicle), float64, quaternion order stated explicitly, timestamps on the Format 1 clock, plus a version field and an end-of-run marker.
+### 4.2 Blocks (who does the work)
+
+```mermaid
+classDiagram
+    class Odometry {
+        config
+        current_pose
+        scan_id
+        process(scan) Keyframe or None
+    }
+    class MotionPredictor {
+        last_motion
+        last_timestamp
+        predict(timestamp) motion
+        update(motion, timestamp)
+    }
+    class Deskewer {
+        deskew(scan, motion) points
+    }
+    class ScanFilter {
+        min_range, max_range
+        remove_ground : bool
+        voxel_size
+        apply(points) points
+    }
+    class Registration {
+        <<interface>>
+        register(points, local_map, guess, threshold) RegistrationResult
+    }
+    class KissIcp {
+        max_iterations
+        kernel : Geman-McClure
+    }
+    class AdaptiveThreshold {
+        recent_errors
+        value() threshold
+        update(guess, result)
+    }
+    class LocalMap {
+        voxels
+        max_distance, max_age
+        add(points, pose)
+        prune(pose, timestamp)
+    }
+    class KeyframeSelector {
+        max_distance, max_angle
+        last_keyframe_pose
+        next_id
+        select(pose, points, result) Keyframe or None
+    }
+    Odometry *-- MotionPredictor
+    Odometry *-- Deskewer
+    Odometry *-- ScanFilter
+    Odometry *-- Registration
+    Odometry *-- AdaptiveThreshold
+    Odometry *-- LocalMap
+    Odometry *-- KeyframeSelector
+    Registration <|.. KissIcp
+```
+
+All thresholds (ranges, voxel size, map limits, keyframe 2 m / 30°) come from the config file, so they can change without touching the code. Axis D reuses `ScanFilter` as it is.
+
+### 4.3 One scan, step by step
+
+```mermaid
+sequenceDiagram
+    participant A as Axis A
+    participant O as Odometry
+    participant MP as MotionPredictor
+    participant DS as Deskewer
+    participant F as ScanFilter
+    participant T as AdaptiveThreshold
+    participant R as Registration
+    participant LM as LocalMap
+    participant K as KeyframeSelector
+    participant C as Axis C
+    A->>O: process(scan)
+    O->>MP: predict(scan.timestamp)
+    MP-->>O: guess motion
+    O->>DS: deskew(scan, guess)
+    DS-->>O: points
+    O->>F: apply(points)
+    F-->>O: filtered points
+    O->>T: value()
+    T-->>O: threshold
+    O->>R: register(points, local map, guess, threshold)
+    R-->>O: result
+    alt ICP ok
+        O->>O: current_pose = result.pose
+        O->>T: update(guess, result)
+        O->>MP: update(motion, timestamp)
+        O->>LM: add(points, pose) and prune(pose, timestamp)
+    else ICP degraded
+        O->>O: current_pose = predicted pose, flag degraded
+    end
+    O->>K: select(pose, points, result)
+    opt moved > 2 m or turned > 30 deg
+        K-->>O: Keyframe
+        O-->>C: Keyframe (Format 2)
+    end
+```
+
+### 4.4 Pose convention (Format 2)
+
+A pose is a 4×4 matrix `T_map_vehicle`: it takes a point measured by the van and gives the same point in the map, `p_map = T_map_vehicle · p_vehicle`. Example: van at x = 10 m facing +x, a wall 5 m ahead of it → `p_map = (15, 0, 0)`. This is the same as `poseAbs` in the MATLAB prototype. Metres, float64, rotation in the top-left 3×3 block, translation in the last column.
 
 ---
 
 ## 5. Open questions for the team
 
 **Format 1 (A → B)**
-- Are per-point timestamps provided? Is the scan stamp the start, middle or end of the sweep? (Deskew depends on this.)
+- ~~Are per-point timestamps provided?~~ **Yes** (2026-11-03). Still open: is the scan stamp the start, middle or end of the sweep?
 - Vehicle frame convention (x forward, y left, z up?) and origin. Does A already remove the van's body?
 - Does the IMU go through A? Units, rate, LiDAR–IMU calibration and time offset?
 - How is a LiDAR dropout signalled?
 
 **Format 2 (B → C)**
-- Is the convention above OK? Does C prefer denser or sparser keyframes than 2 m / 30°?
+- Is the pose convention in 4.4 OK for C?
+- ~~Keyframe 2 m / 30°?~~ **C agrees** (2026-11-03), kept as config values so they can change.
 - Should the keyframe cloud keep the ground? (Scan Context uses height structure.)
 - Does C need the relative pose of every scan, or only keyframe poses?
 

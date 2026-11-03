@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "suburvan-odometry"
+version = "0.1.0"
+description = "Axis B of SuburVAN: LiDAR odometry (scan filtering + scan-to-scan ICP)."
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",   # KD-tree for nearest-neighbour search, rotations
+]
+
+[project.optional-dependencies]
+viz = ["open3d>=0.18", "matplotlib>=3.7"]   # visualisation only, never imported by src/
+dev = ["pytest>=7", "ruff>=0.4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100

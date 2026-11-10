@@ -1,0 +1,9 @@
+# dados brutos do LiDAR (pesados, não versionar)
+data/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+.pytest_cache/

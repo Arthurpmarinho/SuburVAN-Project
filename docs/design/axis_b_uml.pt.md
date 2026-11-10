@@ -17,6 +17,9 @@ Uma pasta por motivo de mudança. Cada pasta é uma caixa preta: as outras só u
 ---
 config:
   layout: elk
+  theme: base
+  themeVariables:
+    lineColor: '#9aa0a6'
 ---
 classDiagram
     namespace datatypes {
@@ -210,6 +213,12 @@ Regra usada abaixo: em `datatypes` tudo é público (são só dados, dataclasses
 ### 2.1 `datatypes`: o que trafega entre os blocos
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    lineColor: '#9aa0a6'
+---
 classDiagram
     class Scan {
         +timestamp_ns : int
@@ -296,6 +305,12 @@ Unidades e referenciais:
 ### 2.2 `input`: de onde vem um `Scan`
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    lineColor: '#9aa0a6'
+---
 classDiagram
     class ScanSource {
         <<interface>>
@@ -344,6 +359,12 @@ Três fontes, uma interface. Tudo depois delas só enxerga `Scan`.
 ### 2.3 `filtering`: limpar a nuvem
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    lineColor: '#9aa0a6'
+---
 classDiagram
     class ScanFilter {
         -min_range : float
@@ -362,6 +383,12 @@ O Eixo D reutiliza o `ScanFilter` como está. O `apply()` roda os passos em orde
 ### 2.4 `motion`: iniciar, prever e fazer deskew
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    lineColor: '#9aa0a6'
+---
 classDiagram
     class Initializer {
         -min_still_time_ns : int
@@ -389,6 +416,12 @@ classDiagram
 ### 2.5 `registration`: ICP e a verificação de saúde
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    lineColor: '#9aa0a6'
+---
 classDiagram
     class Registration {
         <<interface>>
@@ -420,6 +453,12 @@ classDiagram
 ### 2.6 `local_map`: a nuvem de referência do ICP
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    lineColor: '#9aa0a6'
+---
 classDiagram
     class LocalMap {
         -voxels : dict
@@ -437,6 +476,12 @@ Implementa `NeighborSearch`: `nearest(points)` devolve, para cada ponto, o ponto
 ### 2.7 `keyframes`: o que vai para o Eixo C
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    lineColor: '#9aa0a6'
+---
 classDiagram
     class KeyframeSelector {
         -max_distance : float
@@ -453,6 +498,12 @@ O `is_keyframe()` diz sim quando a van andou mais que `max_distance` (2 m) ou gi
 ### 2.8 `pipeline`: chama os blocos em ordem
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    lineColor: '#9aa0a6'
+---
 classDiagram
     class Odometry {
         -config : Config
@@ -479,6 +530,12 @@ O `Odometry` só chama os blocos na ordem da seção 4 e guarda a `current_pose`
 ### 2.9 `ros_node`: invólucro ROS, fora do núcleo
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    lineColor: '#9aa0a6'
+---
 classDiagram
     class OdometryNode {
         -odometry : Odometry
@@ -498,6 +555,9 @@ Todas as classes com todos os membros, divididas por pasta. Serve para ver o tod
 ---
 config:
   layout: elk
+  theme: base
+  themeVariables:
+    lineColor: '#9aa0a6'
 ---
 classDiagram
     namespace datatypes {
@@ -716,6 +776,17 @@ classDiagram
 ## 4. Um scan, passo a passo (sequência UML)
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    lineColor: '#9aa0a6'
+    signalColor: '#9aa0a6'
+    signalTextColor: '#9aa0a6'
+    actorLineColor: '#9aa0a6'
+    loopTextColor: '#9aa0a6'
+    labelTextColor: '#000000'
+---
 sequenceDiagram
     participant S as ScanSource
     participant O as Odometry

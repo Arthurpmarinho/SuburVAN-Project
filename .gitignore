@@ -7,3 +7,6 @@ __pycache__/
 *.egg-info/
 .venv/
 .pytest_cache/
+
+# Editor settings (local to each developer)
+.vscode/

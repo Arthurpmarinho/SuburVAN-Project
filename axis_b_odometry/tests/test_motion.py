@@ -20,7 +20,6 @@ def translation(x: float, y: float, z: float) -> np.ndarray:
     return m
 
 
-# --- construction and validation ---
 
 def test_as_matrix_returns_same_matrix():
     m = np.eye(4)
@@ -64,7 +63,6 @@ def test_from_matrix_round_trip():
     assert np.allclose(Motion.from_matrix(m).as_matrix(), m)
 
 
-# --- compose ---
 
 def test_compose_two_translations_add_up():
     walk = Motion(translation(1, 0, 0))
@@ -93,7 +91,6 @@ def test_compose_rejects_non_motion():
         Motion.identity().compose(np.eye(4))
 
 
-# --- inverse ---
 
 def test_inverse_undoes_motion():
     m = np.array([[0., -1., 0., 1.],
@@ -112,7 +109,6 @@ def test_inverse_matches_numpy_inverse():
     assert np.allclose(Motion(m).inverse().as_matrix(), np.linalg.inv(m))
 
 
-# --- apply ---
 
 def test_apply_translation_only():
     m = np.eye(4)
@@ -145,7 +141,6 @@ def test_apply_rejects_wrong_shape():
         motion.apply([1, 2, 3])       # 1D
 
 
-# --- distance and angle ---
 
 def test_distance_3_4_5():
     assert Motion(translation(3, 4, 0)).distance() == pytest.approx(5.0)

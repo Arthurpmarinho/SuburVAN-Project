@@ -73,7 +73,7 @@ def test_motion_to_with_rotation_is_seen_from_vehicle():
     a = Pose.from_matrix(at(10, 0, 0, yaw_deg=90))
     b = Pose.from_matrix(at(10, 5, 0, yaw_deg=90))
     motion = a.motion_to(b)
-    assert np.allclose(motion.as_matrix()[:3, 3], [5, 0, 0])   # 5 m forward
+    assert np.allclose(motion.as_matrix()[:3, 3], [5, 0, 0])
     assert motion.angle() == pytest.approx(0.0)
 
 

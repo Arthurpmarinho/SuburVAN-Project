@@ -1,0 +1,7 @@
+v 4
+file . "tb/tb_pose_voter.vhd" "de94283c1d1c784df33fb89d013c6f9d48660236" "20261123224642.119":
+  entity tb_pose_voter at 2( 62) + 0 on 13;
+  architecture sim of tb_pose_voter at 10( 186) + 0 on 14;
+file . "src/pose_voter.vhd" "b87bce24431bc446f642a2b2ad7b8b0c62de853b" "20261123224642.118":
+  entity pose_voter at 19( 1232) + 0 on 11;
+  architecture rtl of pose_voter at 53( 2338) + 0 on 12;

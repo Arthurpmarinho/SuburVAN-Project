@@ -1,0 +1,22 @@
+v 4
+file . "src/serial_pkg.vhd" "a9e68938f674ae218d0d81d178aa554d8c123600" "20261123215406.035":
+  package serial_pkg at 4( 201) + 0 on 25 body;
+  package body serial_pkg at 22( 977) + 0 on 26;
+file . "src/baud_tick_gen.vhd" "392cabde9595e154e57b0d110cfac3528773b8dd" "20261123215406.036":
+  entity baud_tick_gen at 3( 131) + 0 on 27;
+  architecture rtl of baud_tick_gen at 18( 402) + 0 on 28;
+file . "src/uart_rx.vhd" "9e91118bd1726cfeced33b089a36a86f466f38be" "20261123215406.040":
+  entity uart_rx at 5( 306) + 0 on 29;
+  architecture rtl of uart_rx at 27( 913) + 0 on 30;
+file . "src/frame_decoder.vhd" "7491c99c2074e2d74db2fb9b57f1f92bff6c560b" "20261123215406.041":
+  entity frame_decoder at 6( 380) + 0 on 31;
+  architecture rtl of frame_decoder at 37( 1556) + 0 on 32;
+file . "src/link_watchdog.vhd" "c681e5ddf6cdfe73b276701f6bc2767a7caeb5c4" "20261123215406.041":
+  entity link_watchdog at 3( 135) + 0 on 33;
+  architecture rtl of link_watchdog at 18( 465) + 0 on 34;
+file . "src/serial_channel.vhd" "b2b2171eb80a8e60c61bfc28ede0a25e63d5d403" "20261123215406.042":
+  entity serial_channel at 3( 157) + 0 on 35;
+  architecture rtl of serial_channel at 35( 1118) + 0 on 36;
+file . "tb/tb_serial_channel.vhd" "c2cb942f895ea0ea4cedf1426e88a21e3885f9fd" "20261123215406.044":
+  entity tb_serial_channel at 2( 79) + 0 on 37;
+  architecture sim of tb_serial_channel at 11( 232) + 0 on 38;

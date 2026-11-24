@@ -9,11 +9,11 @@
 
 namespace odometry {
 
-// What the ICP returns: the pose it found and how good the alignment was.
+/** @brief What the ICP returns: the pose it found and how good the alignment was. */
 class RegistrationResult {
  public:
-  // Throws std::invalid_argument for fitness outside [0, 1], a negative or non-finite
-  // residual, or a negative count.
+  /** @throws std::invalid_argument If fitness is outside [0, 1], residual is negative or
+   *          not finite, or a count is negative. */
   RegistrationResult(Pose pose, double fitness, std::int64_t inliers, double residual,
                      std::int64_t iterations, bool converged)
       : pose_(std::move(pose)),

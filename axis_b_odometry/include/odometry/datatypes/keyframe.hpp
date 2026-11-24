@@ -11,13 +11,15 @@
 
 namespace odometry {
 
-// What leaves for Axis C (Format 2).
-//  - cloud: metres, vehicle frame at timestamp_ns (deskewed, ground kept)
-//  - fitness: empty for a keyframe made from a seeding scan (it has no ICP)
+/**
+ * @brief What leaves for Axis C (Format 2).
+ * @note cloud is in the vehicle frame at timestamp_ns (deskewed, ground kept). fitness is
+ *       empty for a keyframe made from a seeding scan, which has no ICP.
+ */
 class Keyframe {
  public:
-  // Throws std::invalid_argument for a negative id, a non-finite cloud or a fitness
-  // outside [0, 1].
+  /** @throws std::invalid_argument If id is negative, the cloud is not finite, or fitness
+   *          is outside [0, 1]. */
   Keyframe(std::int64_t id, std::int64_t timestamp_ns, Pose pose, Points cloud,
            KeyframeStatus status, std::optional<double> fitness = std::nullopt)
       : id_(id),

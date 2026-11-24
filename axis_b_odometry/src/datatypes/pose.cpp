@@ -23,8 +23,7 @@ Points Pose::apply(const Points& points) const {
 Pose Pose::compose(const Motion& motion) const { return Pose(matrix_ * motion.as_matrix()); }
 
 Motion Pose::motion_to(const Pose& other) const {
-  // Solving  this * M = other  for M gives  M = inverse(this) * other.
-  // inverse(this) with the rigid-body trick (no general matrix inverse): R^T, -R^T t.
+  // inverse(this) = [R^T, -R^T t]; no general matrix inverse needed.
   const Eigen::Matrix3d r = matrix_.topLeftCorner<3, 3>();
   const Eigen::Vector3d t = matrix_.topRightCorner<3, 1>();
   Eigen::Matrix4d inv_this = Eigen::Matrix4d::Identity();

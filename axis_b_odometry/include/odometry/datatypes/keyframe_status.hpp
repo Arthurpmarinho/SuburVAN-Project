@@ -5,12 +5,11 @@
 
 namespace odometry {
 
-// Status of the link from the previous keyframe to this one (worst status since then:
-// RESET > DEGRADED > OK). Values are internal to Axis B.
+/** @brief Worst status since the previous keyframe: RESET > DEGRADED > OK. */
 enum class KeyframeStatus {
-  OK,        // every scan since the previous keyframe was aligned well
-  DEGRADED,  // at least one scan since the previous keyframe was degraded
-  RESET,     // the local map was reset since the previous keyframe: do not trust the link
+  OK,        ///< every scan since the previous keyframe was aligned well
+  DEGRADED,  ///< at least one scan since the previous keyframe was degraded
+  RESET,     ///< the local map was reset: do not trust the link to the previous keyframe
 };
 
 inline std::string to_string(KeyframeStatus s) {
@@ -22,7 +21,7 @@ inline std::string to_string(KeyframeStatus s) {
   throw std::invalid_argument("unknown KeyframeStatus");
 }
 
-// Throws std::invalid_argument for an unknown name.
+/** @throws std::invalid_argument If `name` is not a KeyframeStatus. */
 inline KeyframeStatus keyframe_status_from_string(const std::string& name) {
   if (name == "OK") return KeyframeStatus::OK;
   if (name == "DEGRADED") return KeyframeStatus::DEGRADED;

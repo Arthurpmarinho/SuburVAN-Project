@@ -12,17 +12,17 @@
 
 namespace odometry {
 
-// What Odometry::process() returns for every scan: plain data, all fields public.
+/** @brief What Odometry::process() returns for every scan. Plain data. */
 struct ScanResult {
   std::int64_t scan_id = 0;
   std::int64_t timestamp_ns = 0;
-  TrackingStatus tracking = TrackingStatus::INITIALISING;  // state at the END of the call
-  std::optional<Pose> pose;                                // empty while there is no pose
+  TrackingStatus tracking = TrackingStatus::INITIALISING;  ///< state at the end of the call
+  std::optional<Pose> pose;
   bool degraded = false;
   bool reset = false;
-  std::optional<RegistrationResult> registration;          // empty when ICP did not run
-  std::map<std::string, double> timings_ms;                // time spent in each stage
-  std::optional<Keyframe> keyframe;                        // set when this scan made one
+  std::optional<RegistrationResult> registration;          ///< empty when ICP did not run
+  std::map<std::string, double> timings_ms;                ///< time spent in each stage
+  std::optional<Keyframe> keyframe;                        ///< set when this scan made one
 };
 
 }  // namespace odometry

@@ -37,3 +37,11 @@ The classes were ported from the Python prototype (branch `axis-b-uml-update`) a
   made the caller's own array read-only, and left the arrays of `ImuSample` editable.
 - Added from the UML: `Motion::scale`, `Motion::apply_scaled`, `ScanResult`, `NeighborSearch`.
 - `crop_range` takes a `center` (the LiDAR position), as the UML says.
+
+## Code style
+
+- Comments in English, in Doxygen style (`/** @brief ... */`), only in the `.hpp` files.
+- Names must explain the code. Comment only what a name cannot say: units and frames,
+  preconditions, thrown exceptions, and the reason for a non-obvious choice.
+- Use `@param` and `@return` only when the name and the type are not enough; use `@throws` for every
+  exception a function can raise. Enum values use `///<`.

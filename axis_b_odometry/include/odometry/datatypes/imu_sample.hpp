@@ -6,10 +6,10 @@
 
 namespace odometry {
 
-// One IMU measurement in the vehicle frame (rad/s and m/s^2).
+/** @brief One IMU measurement in the vehicle frame (rad/s and m/s^2). */
 class ImuSample {
  public:
-  // Throws std::invalid_argument if a vector has a non-finite value.
+  /** @throws std::invalid_argument If a vector has a non-finite value. */
   ImuSample(std::int64_t timestamp_ns, const Eigen::Vector3d& angular_velocity,
             const Eigen::Vector3d& linear_acceleration)
       : timestamp_ns_(timestamp_ns),

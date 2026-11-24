@@ -18,12 +18,10 @@ Eigen::Matrix3d skew(const Eigen::Vector3d& w) {
   return m;
 }
 
-// The screw motion of a rigid transform: rotation vector w and the vector v such that
-// the transform is exp(w, v). Scaling (w, v) by s and applying exp gives a motion that
-// is s times as long with the same velocity.
+/** @brief Screw motion of a rigid transform; scaling it and applying exp stretches it in time. */
 struct Twist {
-  Eigen::Vector3d axis;  // unit rotation axis
-  double theta;          // rotation angle, in [0, pi]
+  Eigen::Vector3d axis;
+  double theta;  ///< rotation angle, in [0, pi]
   Eigen::Vector3d v;
 };
 
@@ -41,14 +39,14 @@ Twist log_of(const Eigen::Matrix4d& m) {
     const double k = (1.0 - th * std::sin(th) / (2.0 * (1.0 - std::cos(th)))) / (th * th);
     v_inv += k * wx * wx;
   } else {
-    v_inv += (1.0 / 12.0) * wx * wx;  // limit of k when theta -> 0
+    v_inv += (1.0 / 12.0) * wx * wx;  // limit when theta -> 0
   }
   tw.v = v_inv * t;
   return tw;
 }
 
 Eigen::Matrix4d exp_of(const Twist& tw, double s) {
-  const double phi = std::fabs(s) * tw.theta;  // rotation angle after scaling
+  const double phi = std::fabs(s) * tw.theta;
   const Eigen::Matrix3d wx = skew(tw.axis * (s * tw.theta));
   Eigen::Matrix3d rot = Eigen::Matrix3d::Identity();
   if (tw.theta > 1e-12) rot = Eigen::AngleAxisd(s * tw.theta, tw.axis).toRotationMatrix();
@@ -86,7 +84,6 @@ Motion Motion::from_matrix(const Eigen::Matrix4d& matrix) { return Motion(matrix
 Motion Motion::compose(const Motion& other) const { return Motion(matrix_ * other.matrix_); }
 
 Motion Motion::inverse() const {
-  // p' = R p + t  =>  p = R^T p' - R^T t, so R_inv = R^T and t_inv = -R^T t.
   const Eigen::Matrix3d r = matrix_.topLeftCorner<3, 3>();
   const Eigen::Vector3d t = matrix_.topRightCorner<3, 1>();
   Eigen::Matrix4d inv = Eigen::Matrix4d::Identity();

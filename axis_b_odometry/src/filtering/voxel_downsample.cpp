@@ -53,7 +53,7 @@ Points voxel_downsample(const Points& points, double voxel_size) {
   std::vector<VoxelKey> keys;
   keys.reserve(voxels.size());
   for (const auto& entry : voxels) keys.push_back(entry.first);
-  std::sort(keys.begin(), keys.end());  // sorted by voxel index, like the Python version
+  std::sort(keys.begin(), keys.end());
 
   Points out(static_cast<Eigen::Index>(keys.size()), 3);
   for (std::size_t k = 0; k < keys.size(); ++k) {

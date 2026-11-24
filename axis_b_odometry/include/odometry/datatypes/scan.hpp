@@ -10,16 +10,15 @@
 
 namespace odometry {
 
-// One LiDAR sweep (about 100 ms), built by the input adapter from Format 1.
-//  - timestamp_ns: start of the sweep, in ns
-//  - points: metres, vehicle frame
-//  - point_times_ns: ns, relative to timestamp_ns, one per point
-//  - imu_samples: only the samples taken during this sweep
-// The Scan owns copies of its data and has no setters, so nobody can change it afterwards
-// (and it never freezes an array that belongs to the caller).
+/**
+ * @brief One LiDAR sweep (about 100 ms), built by the input adapter from Format 1.
+ * @note timestamp_ns is the start of the sweep; points are in metres in the vehicle
+ *       frame; point_times_ns are relative to timestamp_ns; imu_samples are only the
+ *       ones taken during this sweep. The Scan owns copies and has no setters.
+ */
 class Scan {
  public:
-  // Throws std::invalid_argument if a point is not finite or the times do not match the points.
+  /** @throws std::invalid_argument If a point is not finite or there is not one time per point. */
   Scan(std::int64_t timestamp_ns, Points points, TimesNs point_times_ns,
        std::vector<ImuSample> imu_samples)
       : timestamp_ns_(timestamp_ns),

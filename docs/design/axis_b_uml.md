@@ -262,7 +262,7 @@ Other signs: `*` after a method = abstract (a pure virtual method, `virtual ... 
 | `Optional~T~` | `std::optional<T>` |
 | `vector~T~`, `unordered_map`, `map~K, V~` | `std::vector<T>`, `std::unordered_map`, `std::map<K, V>` |
 | `Matrix4d`, `Matrix3d`, `Vector3d` | `Eigen::Matrix4d`, `Eigen::Matrix3d`, `Eigen::Vector3d` |
-| `Points` | N points in 3D; `std::vector<Eigen::Vector3d>` or an `Eigen` matrix, chosen when `ScanFilter` is written |
+| `Points` | N points in 3D: `Eigen::Matrix<double, Eigen::Dynamic, 3, Eigen::RowMajor>`, one point per row (decided 2026-11-24, in `datatypes/points.hpp`). `TimesNs` is `Eigen::Matrix<int64_t, Eigen::Dynamic, 1>` |
 | `NearestResult` | the neighbours (`Points`) and their distances (`std::vector<double>`) |
 | `KdTree` | a KD-tree library (for example nanoflann or the one in `small_gicp`), chosen when `LocalMap` is written |
 | `Iterator~Scan~` | a `next()` method that returns `std::optional<Scan>` |

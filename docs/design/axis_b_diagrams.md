@@ -9,6 +9,7 @@ If you change a diagram here, update the same diagram in `axis_b_architecture.md
 ## 1. System overview
 
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'lineColor': '#9aa0a6'}}}%%
 flowchart LR
     L[LiDARs 1..N] --> A[Axis A: sync + fuse]
     IMU[IMU: accel + gyro] --> A
@@ -22,11 +23,13 @@ flowchart LR
     end
     C -->|"Format 3: map + descriptors"| D
     B -. reuses filter code .-> D
+    linkStyle default stroke:#9aa0a6,stroke-width:2px
 ```
 
 ## 2. Axis B pipeline (per scan)
 
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'lineColor': '#9aa0a6'}}}%%
 flowchart LR
     IN["Format 1: cloud + per-point time + IMU"] --> DS[Deskew]
     subgraph Filter [Filter, shared with Axis D]
@@ -48,131 +51,9 @@ flowchart LR
     KF -->|yes| OUT["Format 2: id, time, pose, cloud, fitness, status"]
     CFG[(config file)] -.-> Filter
     CFG -.-> KF
+    linkStyle default stroke:#9aa0a6,stroke-width:2px
 ```
 
-## 3. Data (UML classes)
+## 3. UML diagrams
 
-```mermaid
-classDiagram
-    class Scan {
-        timestamp
-        points : N x 3
-        point_times : N
-        imu_samples : list, optional
-    }
-    class RegistrationResult {
-        pose : T_map_vehicle 4x4
-        fitness
-        iterations
-        converged : bool
-    }
-    class Keyframe {
-        id
-        timestamp
-        pose : T_map_vehicle 4x4
-        cloud
-        fitness
-        status : ok or degraded
-    }
-    Scan ..> Keyframe : B turns some scans into
-```
-
-## 4. Blocks (UML classes)
-
-```mermaid
-classDiagram
-    class Odometry {
-        config
-        current_pose
-        scan_id
-        process(scan) Keyframe or None
-    }
-    class MotionPredictor {
-        last_motion
-        last_timestamp
-        predict(timestamp) motion
-        update(motion, timestamp)
-    }
-    class Deskewer {
-        deskew(scan, motion) points
-    }
-    class ScanFilter {
-        min_range, max_range
-        remove_ground : bool
-        voxel_size
-        apply(points) points
-    }
-    class Registration {
-        <<interface>>
-        register(points, local_map, guess, threshold) RegistrationResult
-    }
-    class KissIcp {
-        max_iterations
-        kernel : Geman-McClure
-    }
-    class AdaptiveThreshold {
-        recent_errors
-        value() threshold
-        update(guess, result)
-    }
-    class LocalMap {
-        voxels
-        max_distance, max_age
-        add(points, pose)
-        prune(pose, timestamp)
-    }
-    class KeyframeSelector {
-        max_distance, max_angle
-        last_keyframe_pose
-        next_id
-        select(pose, points, result) Keyframe or None
-    }
-    Odometry *-- MotionPredictor
-    Odometry *-- Deskewer
-    Odometry *-- ScanFilter
-    Odometry *-- Registration
-    Odometry *-- AdaptiveThreshold
-    Odometry *-- LocalMap
-    Odometry *-- KeyframeSelector
-    Registration <|.. KissIcp
-```
-
-## 5. One scan, step by step (UML sequence)
-
-```mermaid
-sequenceDiagram
-    participant A as Axis A
-    participant O as Odometry
-    participant MP as MotionPredictor
-    participant DS as Deskewer
-    participant F as ScanFilter
-    participant T as AdaptiveThreshold
-    participant R as Registration
-    participant LM as LocalMap
-    participant K as KeyframeSelector
-    participant C as Axis C
-    A->>O: process(scan)
-    O->>MP: predict(scan.timestamp)
-    MP-->>O: guess motion
-    O->>DS: deskew(scan, guess)
-    DS-->>O: points
-    O->>F: apply(points)
-    F-->>O: filtered points
-    O->>T: value()
-    T-->>O: threshold
-    O->>R: register(points, local map, guess, threshold)
-    R-->>O: result
-    alt ICP ok
-        O->>O: current_pose = result.pose
-        O->>T: update(guess, result)
-        O->>MP: update(motion, timestamp)
-        O->>LM: add(points, pose) and prune(pose, timestamp)
-    else ICP degraded
-        O->>O: current_pose = predicted pose, flag degraded
-    end
-    O->>K: select(pose, points, result)
-    opt moved > 2 m or turned > 30 deg
-        K-->>O: Keyframe
-        O-->>C: Keyframe (Format 2)
-    end
-```
+The UML class and sequence diagrams are in [axis_b_uml.md](axis_b_uml.md).

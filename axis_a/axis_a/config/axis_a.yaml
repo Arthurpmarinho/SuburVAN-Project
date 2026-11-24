@@ -1,0 +1,6 @@
+axis_a:
+  ros__parameters:
+    window_ms: 100
+    imu_offset_ns: 0
+    extrinsic_R: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    extrinsic_t: [0.0, 0.0, 0.0]

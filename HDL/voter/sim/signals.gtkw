@@ -1,0 +1,128 @@
+[*]
+[*] GTKWave Analyzer v3.3.116 (w)1999-2023 BSI
+[*] Tue Dec  1 16:04:07 2026
+[*]
+[dumpfile] "/home/luishs/Projects/SLAM/SuburVAN-Project/HDL/voter/sim/wave_voter.ghw"
+[dumpfile_mtime] "Tue Nov 24 10:11:41 2026"
+[dumpfile_size] 3565
+[savefile] "/home/luishs/Projects/SLAM/SuburVAN-Project/HDL/voter/sim/signals.gtkw"
+[timestart] 0
+[size] 1920 1001
+[pos] -1 -1
+*-25.765528 188800000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] top.
+[treeopen] top.tb_pose_voter.
+[sst_width] 278
+[signals_width] 196
+[sst_expanded] 1
+[sst_vpaned_height] 520
+@24
+[color] 5
+#{top.tb_pose_voter.xa[15:0]} top.tb_pose_voter.xa[15] top.tb_pose_voter.xa[14] top.tb_pose_voter.xa[13] top.tb_pose_voter.xa[12] top.tb_pose_voter.xa[11] top.tb_pose_voter.xa[10] top.tb_pose_voter.xa[9] top.tb_pose_voter.xa[8] top.tb_pose_voter.xa[7] top.tb_pose_voter.xa[6] top.tb_pose_voter.xa[5] top.tb_pose_voter.xa[4] top.tb_pose_voter.xa[3] top.tb_pose_voter.xa[2] top.tb_pose_voter.xa[1] top.tb_pose_voter.xa[0]
+[color] 5
+#{top.tb_pose_voter.ya[15:0]} top.tb_pose_voter.ya[15] top.tb_pose_voter.ya[14] top.tb_pose_voter.ya[13] top.tb_pose_voter.ya[12] top.tb_pose_voter.ya[11] top.tb_pose_voter.ya[10] top.tb_pose_voter.ya[9] top.tb_pose_voter.ya[8] top.tb_pose_voter.ya[7] top.tb_pose_voter.ya[6] top.tb_pose_voter.ya[5] top.tb_pose_voter.ya[4] top.tb_pose_voter.ya[3] top.tb_pose_voter.ya[2] top.tb_pose_voter.ya[1] top.tb_pose_voter.ya[0]
+[color] 5
+#{top.tb_pose_voter.yawa[15:0]} top.tb_pose_voter.yawa[15] top.tb_pose_voter.yawa[14] top.tb_pose_voter.yawa[13] top.tb_pose_voter.yawa[12] top.tb_pose_voter.yawa[11] top.tb_pose_voter.yawa[10] top.tb_pose_voter.yawa[9] top.tb_pose_voter.yawa[8] top.tb_pose_voter.yawa[7] top.tb_pose_voter.yawa[6] top.tb_pose_voter.yawa[5] top.tb_pose_voter.yawa[4] top.tb_pose_voter.yawa[3] top.tb_pose_voter.yawa[2] top.tb_pose_voter.yawa[1] top.tb_pose_voter.yawa[0]
+@200
+-
+@24
+[color] 2
+#{top.tb_pose_voter.xb[15:0]} top.tb_pose_voter.xb[15] top.tb_pose_voter.xb[14] top.tb_pose_voter.xb[13] top.tb_pose_voter.xb[12] top.tb_pose_voter.xb[11] top.tb_pose_voter.xb[10] top.tb_pose_voter.xb[9] top.tb_pose_voter.xb[8] top.tb_pose_voter.xb[7] top.tb_pose_voter.xb[6] top.tb_pose_voter.xb[5] top.tb_pose_voter.xb[4] top.tb_pose_voter.xb[3] top.tb_pose_voter.xb[2] top.tb_pose_voter.xb[1] top.tb_pose_voter.xb[0]
+[color] 2
+#{top.tb_pose_voter.yb[15:0]} top.tb_pose_voter.yb[15] top.tb_pose_voter.yb[14] top.tb_pose_voter.yb[13] top.tb_pose_voter.yb[12] top.tb_pose_voter.yb[11] top.tb_pose_voter.yb[10] top.tb_pose_voter.yb[9] top.tb_pose_voter.yb[8] top.tb_pose_voter.yb[7] top.tb_pose_voter.yb[6] top.tb_pose_voter.yb[5] top.tb_pose_voter.yb[4] top.tb_pose_voter.yb[3] top.tb_pose_voter.yb[2] top.tb_pose_voter.yb[1] top.tb_pose_voter.yb[0]
+@c00024
+[color] 2
+#{top.tb_pose_voter.yawb[15:0]} top.tb_pose_voter.yawb[15] top.tb_pose_voter.yawb[14] top.tb_pose_voter.yawb[13] top.tb_pose_voter.yawb[12] top.tb_pose_voter.yawb[11] top.tb_pose_voter.yawb[10] top.tb_pose_voter.yawb[9] top.tb_pose_voter.yawb[8] top.tb_pose_voter.yawb[7] top.tb_pose_voter.yawb[6] top.tb_pose_voter.yawb[5] top.tb_pose_voter.yawb[4] top.tb_pose_voter.yawb[3] top.tb_pose_voter.yawb[2] top.tb_pose_voter.yawb[1] top.tb_pose_voter.yawb[0]
+@28
+top.tb_pose_voter.yawb[15]
+top.tb_pose_voter.yawb[14]
+top.tb_pose_voter.yawb[13]
+top.tb_pose_voter.yawb[12]
+top.tb_pose_voter.yawb[11]
+top.tb_pose_voter.yawb[10]
+top.tb_pose_voter.yawb[9]
+top.tb_pose_voter.yawb[8]
+top.tb_pose_voter.yawb[7]
+top.tb_pose_voter.yawb[6]
+top.tb_pose_voter.yawb[5]
+top.tb_pose_voter.yawb[4]
+top.tb_pose_voter.yawb[3]
+top.tb_pose_voter.yawb[2]
+top.tb_pose_voter.yawb[1]
+top.tb_pose_voter.yawb[0]
+@1401200
+-group_end
+@200
+-
+@24
+[color] 3
+#{top.tb_pose_voter.xc[15:0]} top.tb_pose_voter.xc[15] top.tb_pose_voter.xc[14] top.tb_pose_voter.xc[13] top.tb_pose_voter.xc[12] top.tb_pose_voter.xc[11] top.tb_pose_voter.xc[10] top.tb_pose_voter.xc[9] top.tb_pose_voter.xc[8] top.tb_pose_voter.xc[7] top.tb_pose_voter.xc[6] top.tb_pose_voter.xc[5] top.tb_pose_voter.xc[4] top.tb_pose_voter.xc[3] top.tb_pose_voter.xc[2] top.tb_pose_voter.xc[1] top.tb_pose_voter.xc[0]
+[color] 3
+#{top.tb_pose_voter.yc[15:0]} top.tb_pose_voter.yc[15] top.tb_pose_voter.yc[14] top.tb_pose_voter.yc[13] top.tb_pose_voter.yc[12] top.tb_pose_voter.yc[11] top.tb_pose_voter.yc[10] top.tb_pose_voter.yc[9] top.tb_pose_voter.yc[8] top.tb_pose_voter.yc[7] top.tb_pose_voter.yc[6] top.tb_pose_voter.yc[5] top.tb_pose_voter.yc[4] top.tb_pose_voter.yc[3] top.tb_pose_voter.yc[2] top.tb_pose_voter.yc[1] top.tb_pose_voter.yc[0]
+[color] 3
+#{top.tb_pose_voter.yawc[15:0]} top.tb_pose_voter.yawc[15] top.tb_pose_voter.yawc[14] top.tb_pose_voter.yawc[13] top.tb_pose_voter.yawc[12] top.tb_pose_voter.yawc[11] top.tb_pose_voter.yawc[10] top.tb_pose_voter.yawc[9] top.tb_pose_voter.yawc[8] top.tb_pose_voter.yawc[7] top.tb_pose_voter.yawc[6] top.tb_pose_voter.yawc[5] top.tb_pose_voter.yawc[4] top.tb_pose_voter.yawc[3] top.tb_pose_voter.yawc[2] top.tb_pose_voter.yawc[1] top.tb_pose_voter.yawc[0]
+@200
+-
+@24
+#{top.tb_pose_voter.spread[19:0]} top.tb_pose_voter.spread[19] top.tb_pose_voter.spread[18] top.tb_pose_voter.spread[17] top.tb_pose_voter.spread[16] top.tb_pose_voter.spread[15] top.tb_pose_voter.spread[14] top.tb_pose_voter.spread[13] top.tb_pose_voter.spread[12] top.tb_pose_voter.spread[11] top.tb_pose_voter.spread[10] top.tb_pose_voter.spread[9] top.tb_pose_voter.spread[8] top.tb_pose_voter.spread[7] top.tb_pose_voter.spread[6] top.tb_pose_voter.spread[5] top.tb_pose_voter.spread[4] top.tb_pose_voter.spread[3] top.tb_pose_voter.spread[2] top.tb_pose_voter.spread[1] top.tb_pose_voter.spread[0]
+@2029
+^1 /home/luishs/Projects/SLAM/SuburVAN-Project/HDL/voter/sim/state
+#{top.tb_pose_voter.state[1:0]} top.tb_pose_voter.state[1] top.tb_pose_voter.state[0]
+@c02028
+^2 /home/luishs/Projects/SLAM/SuburVAN-Project/HDL/voter/sim/sel
+#{top.tb_pose_voter.sel[1:0]} top.tb_pose_voter.sel[1] top.tb_pose_voter.sel[0]
+@28
+top.tb_pose_voter.sel[1]
+top.tb_pose_voter.sel[0]
+@1401200
+-group_end
+@2028
+^3 /home/luishs/Projects/SLAM/SuburVAN-Project/HDL/voter/sim/fault
+#{top.tb_pose_voter.fault[2:0]} top.tb_pose_voter.fault[2] top.tb_pose_voter.fault[1] top.tb_pose_voter.fault[0]
+@200
+-
+@24
+[color] 5
+#{top.tb_pose_voter.out_x[15:0]} top.tb_pose_voter.out_x[15] top.tb_pose_voter.out_x[14] top.tb_pose_voter.out_x[13] top.tb_pose_voter.out_x[12] top.tb_pose_voter.out_x[11] top.tb_pose_voter.out_x[10] top.tb_pose_voter.out_x[9] top.tb_pose_voter.out_x[8] top.tb_pose_voter.out_x[7] top.tb_pose_voter.out_x[6] top.tb_pose_voter.out_x[5] top.tb_pose_voter.out_x[4] top.tb_pose_voter.out_x[3] top.tb_pose_voter.out_x[2] top.tb_pose_voter.out_x[1] top.tb_pose_voter.out_x[0]
+[color] 7
+#{top.tb_pose_voter.out_y[15:0]} top.tb_pose_voter.out_y[15] top.tb_pose_voter.out_y[14] top.tb_pose_voter.out_y[13] top.tb_pose_voter.out_y[12] top.tb_pose_voter.out_y[11] top.tb_pose_voter.out_y[10] top.tb_pose_voter.out_y[9] top.tb_pose_voter.out_y[8] top.tb_pose_voter.out_y[7] top.tb_pose_voter.out_y[6] top.tb_pose_voter.out_y[5] top.tb_pose_voter.out_y[4] top.tb_pose_voter.out_y[3] top.tb_pose_voter.out_y[2] top.tb_pose_voter.out_y[1] top.tb_pose_voter.out_y[0]
+@c00024
+[color] 5
+#{top.tb_pose_voter.out_yaw[15:0]} top.tb_pose_voter.out_yaw[15] top.tb_pose_voter.out_yaw[14] top.tb_pose_voter.out_yaw[13] top.tb_pose_voter.out_yaw[12] top.tb_pose_voter.out_yaw[11] top.tb_pose_voter.out_yaw[10] top.tb_pose_voter.out_yaw[9] top.tb_pose_voter.out_yaw[8] top.tb_pose_voter.out_yaw[7] top.tb_pose_voter.out_yaw[6] top.tb_pose_voter.out_yaw[5] top.tb_pose_voter.out_yaw[4] top.tb_pose_voter.out_yaw[3] top.tb_pose_voter.out_yaw[2] top.tb_pose_voter.out_yaw[1] top.tb_pose_voter.out_yaw[0]
+@28
+[color] 5
+top.tb_pose_voter.out_yaw[15]
+[color] 5
+top.tb_pose_voter.out_yaw[14]
+[color] 5
+top.tb_pose_voter.out_yaw[13]
+[color] 5
+top.tb_pose_voter.out_yaw[12]
+[color] 5
+top.tb_pose_voter.out_yaw[11]
+[color] 5
+top.tb_pose_voter.out_yaw[10]
+[color] 5
+top.tb_pose_voter.out_yaw[9]
+[color] 5
+top.tb_pose_voter.out_yaw[8]
+[color] 5
+top.tb_pose_voter.out_yaw[7]
+[color] 5
+top.tb_pose_voter.out_yaw[6]
+[color] 5
+top.tb_pose_voter.out_yaw[5]
+[color] 5
+top.tb_pose_voter.out_yaw[4]
+[color] 5
+top.tb_pose_voter.out_yaw[3]
+[color] 5
+top.tb_pose_voter.out_yaw[2]
+[color] 5
+top.tb_pose_voter.out_yaw[1]
+[color] 5
+top.tb_pose_voter.out_yaw[0]
+@1401200
+-group_end
+[pattern_trace] 1
+[pattern_trace] 0

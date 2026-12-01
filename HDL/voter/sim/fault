@@ -1,0 +1,8 @@
+000 No fault
+001 A fault
+010 B fault
+011 AB fault
+100 C fault
+101 CA fault
+110 CB fault
+111 ABC fault

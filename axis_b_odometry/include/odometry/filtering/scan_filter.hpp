@@ -19,8 +19,6 @@ class ScanFilter {
    *        Calibration::T_vehicle_lidar); ranges are measured from it.
    * @throws std::invalid_argument If min_range < 0, max_range <= 0, min_range >= max_range
    *         or voxel_size <= 0.
-   * @throws std::invalid_argument If remove_ground is true: segment_ground is not
-   *         implemented yet.
    */
   ScanFilter(double min_range, double max_range, bool remove_ground, double voxel_size,
              const Eigen::Vector3d& center);

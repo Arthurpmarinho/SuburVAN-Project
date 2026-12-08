@@ -38,6 +38,14 @@ Points voxel_downsample(const Points& points, double voxel_size) {
                                 std::to_string(voxel_size));
   }
   if (points.rows() == 0) return Points(0, 3);
+  if (!points.allFinite()) {
+    throw std::invalid_argument("voxel_downsample: points must be finite (no NaN or inf)");
+  }
+  // The voxel index is a 64-bit integer: reject sizes so small that it would overflow.
+  if (points.cwiseAbs().maxCoeff() / voxel_size >= 4.0e18) {
+    throw std::invalid_argument("voxel_downsample: voxel_size " + std::to_string(voxel_size) +
+                                " is too small for the coordinates of the cloud");
+  }
 
   std::unordered_map<VoxelKey, Accumulator, KeyHash> voxels;
   voxels.reserve(static_cast<std::size_t>(points.rows()));

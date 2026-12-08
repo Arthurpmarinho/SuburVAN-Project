@@ -31,7 +31,9 @@ GroundSegmentation segment_ground(const Points& points, const GroundOptions& opt
   const Eigen::Index n = points.rows();
   if (n < 3) return not_found(n);
 
-  const double min_nz = std::cos(options.max_tilt_deg * kPi / 180.0);
+  // At 90 degrees every plane is allowed; cos(90 deg) is not exactly 0 in floating point,
+  // so a perfectly vertical plane (n.z = 0) would be rejected by mistake.
+  const double min_nz = options.max_tilt_deg >= 90.0 ? 0.0 : std::cos(options.max_tilt_deg * kPi / 180.0);
   std::mt19937 rng(options.seed);
   std::uniform_int_distribution<Eigen::Index> pick(0, n - 1);
 

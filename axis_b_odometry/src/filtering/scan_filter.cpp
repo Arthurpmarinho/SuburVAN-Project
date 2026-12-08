@@ -16,18 +16,21 @@ ScanFilter::ScanFilter(double min_range, double max_range, bool remove_ground,
       remove_ground_(remove_ground),
       voxel_size_(voxel_size),
       center_(center) {
-  if (min_range < 0.0) {
+  if (!(min_range >= 0.0)) {
     throw std::invalid_argument("min_range must be >= 0, got " + std::to_string(min_range));
   }
-  if (max_range <= 0.0) {
+  if (!(max_range > 0.0)) {
     throw std::invalid_argument("max_range must be > 0, got " + std::to_string(max_range));
   }
-  if (min_range >= max_range) {
+  if (!(min_range < max_range)) {
     throw std::invalid_argument("min_range must be < max_range, got " +
                                 std::to_string(min_range) + " >= " + std::to_string(max_range));
   }
-  if (voxel_size <= 0.0) {
+  if (!(voxel_size > 0.0)) {
     throw std::invalid_argument("voxel_size must be > 0, got " + std::to_string(voxel_size));
+  }
+  if (!center.allFinite()) {
+    throw std::invalid_argument("center must be finite (no NaN or inf)");
   }
 }
 

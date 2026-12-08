@@ -11,7 +11,7 @@ Points crop_range(const Points& points, const Eigen::Vector3d& center, double mi
   if (!(max_range > 0.0)) {
     throw std::invalid_argument("max_range must be positive, got " + std::to_string(max_range));
   }
-  if (min_range < 0.0) {
+  if (!(min_range >= 0.0)) {
     throw std::invalid_argument("min_range cannot be negative, got " +
                                 std::to_string(min_range));
   }

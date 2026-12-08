@@ -4,6 +4,7 @@
 #include <string>
 
 #include "odometry/filtering/crop_range.hpp"
+#include "odometry/filtering/segment_ground.hpp"
 #include "odometry/filtering/voxel_downsample.hpp"
 
 namespace odometry {
@@ -28,14 +29,21 @@ ScanFilter::ScanFilter(double min_range, double max_range, bool remove_ground,
   if (voxel_size <= 0.0) {
     throw std::invalid_argument("voxel_size must be > 0, got " + std::to_string(voxel_size));
   }
-  if (remove_ground) {
-    throw std::invalid_argument("remove_ground is not implemented yet");
-  }
 }
 
 Points ScanFilter::apply(const Points& points) const {
   const Points cropped = crop_range(points, center_, min_range_, max_range_);
-  return voxel_downsample(cropped, voxel_size_);
+  if (!remove_ground_) return voxel_downsample(cropped, voxel_size_);
+
+  const GroundSegmentation ground = segment_ground(cropped);
+  Eigen::Index non_ground = 0;
+  for (bool g : ground.ground_mask) non_ground += g ? 0 : 1;
+  Points kept(non_ground, 3);
+  Eigen::Index k = 0;
+  for (Eigen::Index i = 0; i < cropped.rows(); ++i) {
+    if (!ground.ground_mask[static_cast<std::size_t>(i)]) kept.row(k++) = cropped.row(i);
+  }
+  return voxel_downsample(kept, voxel_size_);
 }
 
 }

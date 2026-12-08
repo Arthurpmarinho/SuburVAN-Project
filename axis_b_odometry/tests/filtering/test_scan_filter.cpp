@@ -77,6 +77,19 @@ TEST(ScanFilter, NonPositiveVoxelSizeThrowsOnConstruction) {
   EXPECT_THROW(ScanFilter(0.0, 80.0, false, -0.2, kOrigin), std::invalid_argument);
 }
 
-TEST(ScanFilter, GroundRemovalIsRejectedWhileNotImplemented) {
-  EXPECT_THROW(ScanFilter(0.0, 80.0, true, 0.2, kOrigin), std::invalid_argument);
+TEST(ScanFilter, GroundIsKeptWhenRemoveGroundIsFalse) {
+  Points cloud(400, 3);
+  for (int i = 0; i < 400; ++i) cloud.row(i) << (i % 20) - 10.0, (i / 20) - 10.0, -1.7;
+  EXPECT_GT(ScanFilter(0.0, 80.0, false, 0.5, kOrigin).apply(cloud).rows(), 0);
+}
+
+TEST(ScanFilter, GroundIsRemovedWhenRemoveGroundIsTrue) {
+  Points cloud(403, 3);
+  for (int i = 0; i < 400; ++i) cloud.row(i) << (i % 20) - 10.0, (i / 20) - 10.0, -1.7;
+  cloud.row(400) << 0, 0, 0.5;
+  cloud.row(401) << 1, 1, 1.0;
+  cloud.row(402) << 2, 0, 0.3;
+  const Points out = ScanFilter(0.0, 80.0, true, 0.05, kOrigin).apply(cloud);
+  EXPECT_EQ(out.rows(), 3);
+  EXPECT_GT(out.col(2).minCoeff(), 0.0);
 }

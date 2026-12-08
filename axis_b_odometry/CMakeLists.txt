@@ -16,6 +16,7 @@ add_library(odometry
   src/datatypes/pose.cpp
   src/filtering/crop_range.cpp
   src/filtering/scan_filter.cpp
+  src/filtering/segment_ground.cpp
   src/filtering/voxel_downsample.cpp
 )
 target_include_directories(odometry PUBLIC include)
@@ -39,6 +40,7 @@ if(BUILD_TESTING)
     tests/filtering/test_crop_range.cpp
     tests/filtering/test_voxel_downsample.cpp
     tests/filtering/test_scan_filter.cpp
+    tests/filtering/test_segment_ground.cpp
   )
   target_link_libraries(odometry_tests PRIVATE odometry GTest::gtest GTest::gtest_main)
   include(GoogleTest)

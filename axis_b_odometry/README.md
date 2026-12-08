@@ -10,8 +10,7 @@ One folder per package of the UML:
 | Folder | What is in it | Status |
 |---|---|---|
 | `include/odometry/datatypes/`, `src/datatypes/` | `Pose`, `Motion`, `Scan`, `ImuSample`, `RegistrationResult`, `Keyframe`, `ScanResult`, `TrackingStatus`, `KeyframeStatus`, `NeighborSearch` | **closed** (2026-11-24): all 10 classes of the package, 81 tests |
-| `include/odometry/filtering/`, `src/filtering/` | `crop_range`, `voxel_downsample` | done, tested |
-| `segment_ground`, `ScanFilter` | RANSAC ground plane, the class that composes the filters | not yet |
+| `include/odometry/filtering/`, `src/filtering/` | `crop_range`, `voxel_downsample`, `segment_ground` (RANSAC), `ScanFilter` | **closed**, tested |
 | `input`, `motion`, `registration`, `local_map`, `keyframes`, `pipeline` | | not yet |
 
 Types used in the UML are mapped to C++ in section 2 of the UML document. `Points` is an

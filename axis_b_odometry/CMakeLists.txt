@@ -19,6 +19,7 @@ add_library(odometry
   src/filtering/segment_ground.cpp
   src/filtering/voxel_downsample.cpp
   src/input/kitti_reader.cpp
+  src/local_map/local_map.cpp
 )
 target_include_directories(odometry PUBLIC include)
 target_link_libraries(odometry PUBLIC Eigen3::Eigen)
@@ -44,6 +45,7 @@ if(BUILD_TESTING)
     tests/filtering/test_segment_ground.cpp
     tests/filtering/test_filtering_edge_cases.cpp
     tests/input/test_kitti_reader.cpp
+    tests/local_map/test_local_map.cpp
   )
   target_link_libraries(odometry_tests PRIVATE odometry GTest::gtest GTest::gtest_main)
   include(GoogleTest)

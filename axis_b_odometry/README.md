@@ -1,47 +1,64 @@
-# Axis B: odometry (C++17)
+# Axis B: LiDAR odometry (C++17)
 
-Core of Axis B, written in C++17 with Eigen, following `docs/design/axis_b_uml.md`.
-The core does not depend on ROS; the ROS node will live in its own folder later.
+C++17 code of Axis B. Axis B estimates how the van moved since the previous scan by aligning each
+LiDAR scan to a small map of the last metres (ICP). It reads the scans of Axis A (Format 1) and
+sends keyframes with their poses to Axis C (Format 2).
 
-## Layout
+Documentation, in `docs/design/`:
 
-One folder per package of the UML:
+- [`axis_b_architecture.md`](../docs/design/axis_b_architecture.md): the idea, the pipeline, the
+  design decisions, and the status of each package and class (what is done and tested, what is missing).
+- [`axis_b_uml.md`](../docs/design/axis_b_uml.md): the UML diagrams (packages, classes, states, sequence).
 
-| Folder | What is in it | Status |
-|---|---|---|
-| `include/odometry/datatypes/`, `src/datatypes/` | `Pose`, `Motion`, `Scan`, `ImuSample`, `RegistrationResult`, `Keyframe`, `ScanResult`, `TrackingStatus`, `KeyframeStatus`, `NeighborSearch` | **closed** (2026-11-24): all 10 classes of the package, 81 tests |
-| `include/odometry/filtering/`, `src/filtering/` | `crop_range`, `voxel_downsample` | done, tested |
-| `segment_ground`, `ScanFilter` | RANSAC ground plane, the class that composes the filters | not yet |
-| `input`, `motion`, `registration`, `local_map`, `keyframes`, `pipeline` | | not yet |
+Status on 2026-12-12 (branch `axis-b-update`): `datatypes` and `filtering` done, `input` and
+`local_map` in progress, the other packages not started. 153 tests, 152 pass, 1 disabled on purpose.
+Details in the status tables of `axis_b_architecture.md`.
 
-Types used in the UML are mapped to C++ in section 2 of the UML document. `Points` is an
-`Eigen::Matrix<double, Dynamic, 3, RowMajor>` (one point per row).
+## Folder layout
+
+One folder per UML package. Headers (`.hpp`, the public part) are in `include/`, code (`.cpp`) in `src/`, tests in `tests/`.
+
+```
+axis_b_odometry/
+├── CMakeLists.txt
+├── include/odometry/<package>/*.hpp   # what other packages may use
+├── src/<package>/*.cpp                # implementation
+└── tests/<package>/test_*.cpp         # GoogleTest tests, one file per class
+```
+
+The core library (`odometry`) does not depend on ROS. Only `ros_node` (not written yet) will.
 
 ## Build and test
 
-Needs CMake 3.16+, Eigen 3.3+ and GoogleTest (on Ubuntu: `sudo apt install cmake libeigen3-dev libgtest-dev`).
+Tested on Ubuntu (also works in WSL). You need CMake 3.16+, a C++17 compiler, Eigen 3.3+ and GoogleTest:
 
+```bash
+sudo apt install build-essential cmake libeigen3-dev libgtest-dev
 ```
-cmake -S . -B build
-cmake --build build -j
+
+From the `axis_b_odometry/` folder:
+
+```bash
+cmake -S . -B build                 # configure (once)
+cmake --build build -j              # compile the library and the tests
 cd build && ctest --output-on-failure
 ```
 
-## What changed from the Python version
+Useful variants:
 
-The classes were ported from the Python prototype (branch `axis-b-uml-update`) and its tests. On the way:
+```bash
+./build/odometry_tests --gtest_filter='ScanFilter*'   # run only some tests
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug          # debug build (default is Release)
+```
 
-- `Pose` and `Motion` now reject a matrix that is not a rotation (R^T R = I, det = +1). The Python
-  version accepted any 4x4 with last row `[0, 0, 0, 1]`, and `inverse()` was wrong for a scaled matrix.
-- `Scan`, `Keyframe` and `ImuSample` own copies of their data and have no setters. The Python version
-  made the caller's own array read-only, and left the arrays of `ImuSample` editable.
-- Added from the UML: `Motion::scale`, `Motion::apply_scaled`, `ScanResult`, `NeighborSearch`.
-- `crop_range` takes a `center` (the LiDAR position), as the UML says.
+When you add a `.cpp` file or a test file, add it to `CMakeLists.txt` (`add_library` or `add_executable(odometry_tests ...)`).
 
 ## Code style
 
-- Comments in English, in Doxygen style (`/** @brief ... */`), only in the `.hpp` files.
+- Code, comments and docs in English.
+- Comments in Doxygen style (`/** @brief ... */`), only in the `.hpp` files.
 - Names must explain the code. Comment only what a name cannot say: units and frames,
   preconditions, thrown exceptions, and the reason for a non-obvious choice.
-- Use `@param` and `@return` only when the name and the type are not enough; use `@throws` for every
-  exception a function can raise. Enum values use `///<`.
+- Use `@param` and `@return` only when the name and the type are not enough; use `@throws` for
+  every exception a function can raise. Enum values use `///<`.
+- Every new class comes with its test file. A package is Done only when all its classes have tests and they pass.

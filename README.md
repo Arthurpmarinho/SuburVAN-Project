@@ -133,14 +133,3 @@ cd axis_b_odometry
 cmake -S . -B build && cmake --build build -j
 cd build && ctest --output-on-failure
 ```
-
-### How we work with Git
-
-- `main` is the shared, stable branch. Nobody pushes to it directly: work on a branch and merge
-  it with a pull request.
-- Branch names are short and descriptive (for example `axis-b-update`, `segment-ground`).
-- Commit messages start with a type: `feat:` (new code), `fix:` (bug fix), `docs:` (documentation),
-  `test:`, `refactor:`.
-- Run `git pull` before you start and before you push.
-- Do not commit build output (`build/`) or large data files (recordings, datasets).
-- Everything in the repository (code, comments, docs) is in English.

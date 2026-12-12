@@ -1,0 +1,6 @@
+{
+    "cmake.sourceDirectory": "${workspaceFolder}/axis_b_odometry",
+    "cmake.buildDirectory": "${userHome}/build/axis_b_odometry",
+    "python.testing.pytestEnabled": false,
+    "python.testing.unittestEnabled": false
+}

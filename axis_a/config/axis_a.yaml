@@ -1,0 +1,8 @@
+axis_a:
+  ros__parameters:
+    window_ms: 100
+    max_gap_ms: 50
+    imu_offset_ns: 0
+    frame_id: vehicle
+    extrinsic_R: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    extrinsic_t: [0.0, 0.0, 0.0]

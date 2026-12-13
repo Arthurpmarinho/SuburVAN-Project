@@ -210,7 +210,7 @@ struct Odo {
 int main(int argc, char ** argv)
 {
   if (argc < 4) {
-    std::cout << "Usage: odometrie_rapide <dossier_sortie> <nb_scans_max (0=tous)> <bag1> [bag2 ...]\n";
+    std::cout << "Usage: gicp_odometry <dossier_sortie> <nb_scans_max (0=tous)> <bag1> [bag2 ...]\n";
     return 1;
   }
   const std::string dir = argv[1];

@@ -42,7 +42,7 @@ int main(int argc, char ** argv)
     rclcpp::init(argc, argv);
 
     if (argc < 2) {
-        std::cerr << "Usage : diagnostic_bags bag1 bag2 ... bag5\n";
+        std::cerr << "Usage: diagnose_bags bag1 bag2 ... bag5\n";
         rclcpp::shutdown();
         return 1;
     }

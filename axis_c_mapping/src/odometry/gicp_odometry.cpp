@@ -363,7 +363,7 @@ struct Odo {
 int main(int argc, char ** argv)
 {
   if (argc < 4) {
-    std::cout << "Usage: odometrie_rapide <dossier_sortie> <nb_scans_max (0=tous)> <bag1> [bag2 ...]\n";
+    std::cout << "Usage: gicp_odometry <dossier_sortie> <nb_scans_max (0=tous)> <bag1> [bag2 ...]\n";
     return 1;
   }
   const std::string dir = argv[1];
@@ -407,6 +407,10 @@ int main(int argc, char ** argv)
     co.output_serialization_format = "cdr";
     rosbag2_cpp::readers::SequentialReader reader;
     reader.open(so, co);
+    uint64_t premier_timebase_bag = 0;
+    uint64_t dernier_timebase_bag = 0;
+    bool premier_message_bag = true;
+    uint64_t nb_lidar_bag = 0;
 
     while (reader.has_next() && actif()) {
       auto m = reader.read_next();
@@ -414,6 +418,14 @@ int main(int argc, char ** argv)
       livox_ros_driver2::msg::CustomMsg msg;
       rclcpp::SerializedMessage sm(*m->serialized_data);
       ser.deserialize_message(&sm, &msg);
+      if (premier_message_bag)
+       {
+        premier_timebase_bag = msg.timebase;
+        premier_message_bag = false;
+       }
+
+    dernier_timebase_bag = msg.timebase;
+    ++nb_lidar_bag;
 
       if (odo.t0 == 0) odo.t0 = msg.timebase;
       t_vu = std::max(t_vu, msg.timebase);
@@ -436,7 +448,20 @@ int main(int argc, char ** argv)
         odo.traiter(it->second);
         fenetres.erase(it);
       }
+    
     }
+    if (nb_lidar_bag > 0) {
+    std::cout << "BILAN HORODATAGES : " << argv[b] << std::endl;
+    std::cout << "  Messages LiDAR : " << nb_lidar_bag << std::endl;
+    std::cout << "  Premier timebase : " << premier_timebase_bag << std::endl;
+    std::cout << "  Dernier timebase : " << dernier_timebase_bag << std::endl;
+    std::cout << "  Duree interne : "
+              << (dernier_timebase_bag - premier_timebase_bag) * 1e-9
+              << " s" << std::endl;
+    std::cout << "  Debut relatif : "
+              << (premier_timebase_bag - odo.t0) * 1e-9
+              << " s" << std::endl;
+}
   }
   while (!fenetres.empty() && actif()) {
     auto it = fenetres.begin();

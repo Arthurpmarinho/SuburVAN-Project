@@ -19,7 +19,7 @@
 int main(int argc, char ** argv)
 {
   if (argc < 2) {
-    std::cout << "Usage: lecteur_bag <dossier_bag> [duree_s=1.0] [sortie.pcd]\n";
+    std::cout << "Usage: read_bag <dossier_bag> [duree_s=1.0] [sortie.pcd]\n";
     return 1;
   }
   const std::string bag = argv[1];

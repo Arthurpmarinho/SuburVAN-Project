@@ -309,7 +309,7 @@ static std::string maintenant()
 static void usage()
 {
   std::cout <<
-    "Usage: exporter_carte [options] <entree.pcd> <sortie.pcd>\n"
+    "Usage: export_map [options] <entree.pcd> <sortie.pcd>\n"
     "  --voxel 0.5          resolution de la carte livree (m)\n"
     "  --rayon-sol 40       zone autour de l'origine ou chercher le sol (m)\n"
     "  --z-min -4 --z-max -0.5   hauteurs (repere du capteur) ou chercher le sol (m)\n"

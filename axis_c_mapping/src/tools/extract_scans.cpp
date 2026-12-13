@@ -49,7 +49,7 @@ static void ecrire(const std::vector<Pt> & v, int idx, const std::string & dir)
 int main(int argc, char ** argv)
 {
   if (argc < 2) {
-    std::cout << "Usage: scans <dossier_bag> [nb_scans=10] [dossier_sortie=resultats]\n";
+    std::cout << "Usage: extract_scans <dossier_bag> [nb_scans=10] [dossier_sortie=resultats]\n";
     return 1;
   }
   const int n_max = (argc > 2) ? std::stoi(argv[2]) : 10;

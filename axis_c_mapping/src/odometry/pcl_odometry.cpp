@@ -145,7 +145,7 @@ struct Odo {
 int main(int argc, char ** argv)
 {
   if (argc < 2) {
-    std::cout << "Usage: odometrie <dossier_bag> [nb_scans=100] [dossier_sortie=resultats] [deskew=1]\n";
+    std::cout << "Usage: pcl_odometry <dossier_bag> [nb_scans=100] [dossier_sortie=resultats] [deskew=1]\n";
     return 1;
   }
   const int n_max = (argc > 2) ? std::stoi(argv[2]) : 100;

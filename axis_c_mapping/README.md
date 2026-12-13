@@ -44,8 +44,3 @@ ros2 run axis_c_mapping export_map [options] <input.pcd> <output.pcd>
 ```
 
 The output directory must already exist.
-
-## Code style
-
-Same rules as the rest of the repository: English names, one folder per block.
-Comments and console messages are still in French; they will be translated later.

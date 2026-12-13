@@ -88,10 +88,50 @@ Axis B drifts slowly over long distances; Axis C corrects that with loop closure
 | Validation on KITTI first | public dataset with the true path, so we can measure the drift (target < 2 %) |
 
 ---
+## Axis C: mapping and loop closure
+### What it does
+Axis C builds the 3D map of the circuit. The current version is a first prototype: it reads raw LiDAR recordings directly and estimates the trajectory by itself. It does not yet use the Axis B keyframes (Format 2), and it has no loop closure.
 
-## Axis C
+For each 100 ms of LiDAR data, it does the following:
 
-_To be completed by the Axis C team._
+1. **Filters** the points: keeps those between 0.5 m and 60 m, skips windows with fewer than 20,000 points, and keeps one point per 0.25 m voxel.
+2. **Predicts** the motion, assuming it is the same as in the previous step.
+3. **Matches** the scan against the last 10 scans with GICP (`small_gicp`).
+4. **Checks** the result: it must converge, with a move of at most 4 m and a rotation of at most 0.2 rad. Otherwise the prediction is used.
+5. **Adds** the scan to the global map (0.3 m voxels, saved at 0.5 m).
+
+### Interfaces
+| Direction | Content |
+|---|---|
+| In (current) | ROS 2 bags (sqlite3), topic `/livox/lidar` (`livox_ros_driver2/msg/CustomMsg`) |
+| In (target) | Format 2: keyframes from Axis B |
+| Out (current) | `carte_complete.pcd` (map), `trajectoire_complete.csv` (trajectory), `diagnostic_gicp.csv` (matching log) |
+| Out (target) | Format 3: corrected map for Axis D |
+
+### Status (2026-12-13)
+| Part | Status |
+|---|---|
+| Reading Livox ROS 2 bags | Done |
+| Filtering and voxel grid | Done |
+| GICP matching with result check | Done |
+| Global map and trajectory export | Done |
+| Input from Axis B keyframes (Format 2) | Not started |
+| Loop closure and pose graph optimisation | Not started |
+| Output in Format 3 | Not started |
+| Unit tests | Not started |
+
+### Usage
+Dependencies: ROS 2 (`rclcpp`, `rosbag2_cpp`), `livox_ros_driver2`, Eigen, `small_gicp`.
+
+```bash
+odometrie_rapide <output_dir> <max_scans (0 = all)> <bag1> [bag2 ...]
+```
+
+The output directory must already exist.
+
+### Known limitations
+- Errors accumulate over distance (drift): there is no GPS correction or loop closure.
+- After a gap longer than 1 s in the recording, a warning is printed and the last pose is kept, so the map can be misaligned there.
 
 ---
 

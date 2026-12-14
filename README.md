@@ -18,108 +18,70 @@ flowchart LR
 
 | Axis | Role | Input | Output | Folder | Section |
 |---|---|---|---|---|---|
-| A | Sensors and fusion | raw LiDAR and IMU | Format 1 | _TBD_ | [Axis A](#axis-a) |
+| A | Sensors and fusion | raw LiDAR and IMU | Format 1 | [`axis_a/`](axis_a/) | [Axis A](#axis-a-sensors-and-fusion) |
 | B | Odometry | Format 1 | Format 2 | [`axis_b_odometry/`](axis_b_odometry/) | [Axis B](#axis-b-odometry) |
 | C | Map and loop closure | Format 2 | Format 3 | [`axis_c_mapping/`](axis_c_mapping/) | [Axis C](#axis-c-mapping-and-loop-closure) |
-| D | Localisation | Format 3 and live scans | pose of the van | _TBD_ | [Axis D](#axis-d) |
+| D | Localisation and tests | Format 3 and live scans | pose of the van, accuracy and timing report | _no code yet_ | [Axis D](#axis-d-localisation-and-tests) |
 
 ---
 
-## Axis A : synchronisation et fusion
+## Axis A: sensors and fusion
 
-Noeud ROS 2 (C++) qui transforme le flux brut du LiDAR Livox en scans propres
-et datés, pour l'axe B (odométrie).
+Owner: `@Philippe-Faye`. Code: [`axis_a/`](axis_a/) (ROS 2 package `axis_a`, C++). Full notes, in French: [`axis_a/README.md`](axis_a/README.md).
 
-## 1. Ce que fait le code et ce qu'il doit atteindre
+### What it does
 
-Le LiDAR n'envoie pas de scan complet : il envoie des paquets (`CustomMsg`)
-de quelques millisecondes (86 091 paquets en 523 s sur le bag, soit environ 165 par seconde en moyenne). Le projet a besoin d'un scan de 100 ms
-(10 Hz) où chaque point a son heure exacte.
+The Livox LiDAR does not send a whole scan. It sends small packets (`CustomMsg`) of a few
+milliseconds each (86,091 packets in 523 s in the recording, about 165 per second). The project
+needs one scan every 100 ms (10 Hz) where every point has its exact time. The `axis_a` node does
+four things.
 
-Le noeud `axis_a` :
+1. Gives each point its time: `timebase + offset_time`, in seconds since the start of the scan.
+2. Applies a rigid transformation to the vehicle frame (`extrinsic_R`, `extrinsic_t`).
+3. Groups the packets into 100 ms scans. If there is a gap of more than 50 ms between two
+   packets, the scan being built is dropped.
+4. Republishes the IMU with a corrected clock (`imu_offset_ns`).
 
-1. date chaque point : `timebase + offset_time`, exprimé en secondes depuis le début du scan ;
-2. applique une transformation rigide vers le repère véhicule (`extrinsic_R`, `extrinsic_t`) ;
-3. regroupe les paquets en scans de 100 ms et abandonne un scan s'il y a un trou de plus de 50 ms ;
-4. republie l'IMU avec l'horloge corrigée (`imu_offset_ns`).
+The goal is Format 1: a dated cloud, so Axis B does not need to know the sensor. The GPS (`/fix`)
+does not go through Axis A; it goes straight to Axis C.
 
-Objectif : livrer le **Format 1** (nuage `PointCloud2` daté) à l'axe B, sans que B
-ait besoin de connaître le capteur.
+### Interfaces
 
-| Entrée | Type |
+| Direction | Topic | Message | Content |
+|---|---|---|---|
+| In | `/livox/lidar` | `livox_ros_driver2/msg/CustomMsg` | raw LiDAR packets |
+| In | `/livox/imu` | `sensor_msgs/msg/Imu` | raw IMU |
+| Out (Format 1) | `/axis_a/cloud` | `sensor_msgs/msg/PointCloud2` | fields `x, y, z, t` (`float32`); metres; `t` in seconds since the start of the scan; `header.stamp` = start of the scan; `frame_id` = `vehicle` |
+| Out (Format 1) | `/axis_a/imu` | `sensor_msgs/msg/Imu` | IMU with corrected time stamps |
+
+### Status (2026-12-14)
+
+| Part | Status |
 |---|---|
-| `/livox/lidar` | `livox_ros_driver2/msg/CustomMsg` |
-| `/livox/imu` | `sensor_msgs/msg/Imu` |
+| Analysis of the company recording (LiDAR, IMU, GPS; 523 s) | Done |
+| Livox message package (`scripts/setup_livox_msgs.sh`) | Done |
+| Time stamp for each point | Done |
+| Transformation to the vehicle frame (parameters, identity by default) | Done |
+| 100 ms scans with gap detection | Done |
+| IMU republished with clock correction, clock check at start | Done |
+| Real extrinsic calibration (from the company) | Not started |
+| IMU converted to the vehicle frame (and to m/s²) | Not started |
+| Removal of invalid points (NaN) | Not started |
+| Several LiDARs (only one `lidar_id` in the recording) | Not started |
+| Automatic tests | Not started |
+| Timing on the onboard computer | Not started |
 
-| Sortie | Contenu |
-|---|---|
-| `/axis_a/cloud` | `PointCloud2`, champs `x, y, z, t` (float32). Unités : m ; `t` en s depuis le début du scan. `header.stamp` = début du scan, `frame_id` = `vehicle` |
-| `/axis_a/imu` | IMU avec horodatage corrigé |
+Tested on the first 90 s of the recording (`rawlidar_complet`, replayed with `ros2 bag play`),
+910 scans, ROS 2 Jazzy: about 10.5 scans per second (to measure again with `ros2 topic hz`),
+76,800 to 91,100 points per scan, 20 to 22 IMU samples per scan, no gap, LiDAR minus IMU clock
+difference of -0.008 s at the start. The full 523 s recording is still to be tested.
 
-Le GPS (`/fix`) ne passe pas par l'axe A : il va directement à l'axe C.
+### Known limitations
 
-## 2. Ce qui est déjà fait
-
-- [x] Analyse du bag de l'entreprise (LiDAR, IMU, GPS ; 523 s)
-- [x] Paquet de messages Livox (`scripts/setup_livox_msgs.sh`)
-- [x] Datation par point
-- [x] Passage au repère véhicule (paramétrable, identité par défaut)
-- [x] Découpe en scans de 100 ms avec détection de trous
-- [x] Republication de l'IMU avec correction de l'horloge
-- [x] Diagnostic de l'écart d'horloge LiDAR/IMU au démarrage
-- [x] Paramètres dans `config/axis_a.yaml`
-
-## 3. Ce qui a été testé
-
-Test sur les 90 premières secondes du bag `rawlidar_complet` (LiDAR + IMU, rejoués avec `ros2 bag play`), soit 910 scans. Le bag complet (523 s) reste à tester.
-
-- Compilation avec `colcon build --merge-install` (ROS 2 Jazzy)
-- Cadence de `/axis_a/cloud` : environ 10,5 scans par seconde, estimée sur 900 scans à partir des horodatages du log (cible : 10 Hz ; mesure avec `ros2 topic hz` à refaire)
-- Points par scan : entre 76 800 et 91 100 sur les scans affichés dans le log (1 scan sur 10)
-- Mesures IMU par scan : 20 à 22 dans la fenêtre de 100 ms
-- Trous détectés : 0 sur les 910 scans du test (90 premières secondes)
-- Écart entre les horloges LiDAR et IMU au démarrage : -0,008 s (horloges concordantes)
-
-## 4. Ce qui reste à faire
-
-- Obtenir la **calibration extrinsèque** du capteur auprès de l'entreprise (identité pour l'instant)
-- Vérifier que les horloges LiDAR et IMU restent concordantes sur tout le bag (écart de -0,008 s au démarrage)
-- Faire valider le Format 1 (noms de champs `x, y, z, t`) par l'axe B
-- Transformer l'IMU dans le repère véhicule (non fait)
-- Filtrer les points invalides (NaN), non fait
-- Fusion de plusieurs LiDAR si l'entreprise en fournit (un seul `lidar_id` dans le bag actuel)
-- Tests automatiques
-- Mesurer le temps de calcul sur le calculateur embarqué
-
-## Utilisation
-
-Prérequis : ROS 2 Jazzy, `colcon`, `git`, un workspace (ici `~/ws_lidar`).
-
-```bash
-# 1. Messages Livox (une seule fois)
-mkdir -p ~/ws_lidar/src
-bash scripts/setup_livox_msgs.sh ~/ws_lidar
-
-# 2. Placer ce dossier dans le workspace et compiler
-cp -r . ~/ws_lidar/src/axis_a
-cd ~/ws_lidar
-source /opt/ros/jazzy/setup.bash
-colcon build --merge-install
-source install/setup.bash
-
-# 3. Lancer le noeud (terminal 1)
-ros2 run axis_a axis_a --ros-args --params-file ~/ws_lidar/src/axis_a/config/axis_a.yaml
-
-# 4. Rejouer le bag (terminal 2, apres avoir fait les deux source)
-ros2 bag play <chemin_du_bag> --topics /livox/lidar /livox/imu
-
-# 5. Verifier (terminal 3)
-ros2 topic hz /axis_a/cloud
-```
-
-Paramètres (`config/axis_a.yaml`) : `window_ms`, `max_gap_ms`, `imu_offset_ns`,
-`frame_id`, `extrinsic_R`, `extrinsic_t`.
-
+- The calibration is the identity, so the cloud is not yet in a true vehicle frame.
+- The IMU is still raw: acceleration in g, in the Livox frame.
+- Invalid points are not removed. Axis B removes them on its side.
+- The notes in `axis_a/` are still in French.
 
 ---
 
@@ -147,7 +109,7 @@ Axis B drifts slowly over long distances; Axis C corrects that with loop closure
 
 | Direction | Format | Content |
 |---|---|---|
-| In (from A) | Format 1: ROS 2 topic `/axis_a/scan`, message `scan_msgs/Scan` | one LiDAR sweep: points `x, y, z, t` (t = time inside the sweep), start time, IMU samples of that sweep |
+| In (from A) | Format 1: ROS 2 topics `/axis_a/cloud` (`PointCloud2`) and `/axis_a/imu` (`Imu`) | one LiDAR sweep: points `x, y, z, t` (`t` = time inside the sweep, in seconds), start time in the header; the IMU samples of that sweep are taken from `/axis_a/imu` by Axis B |
 | Out (to C) | Format 2: keyframes | pose `T_map_vehicle`, cloud in the vehicle frame, time, status (`OK`, `DEGRADED`, `RESET`). Exact message still to agree with Axis C |
 
 ### Status (2026-12-12)
@@ -158,7 +120,7 @@ Axis B drifts slowly over long distances; Axis C corrects that with loop closure
 |---|---|
 | Data types (`Pose`, `Motion`, `Scan`, `Keyframe` and others) | Done |
 | Input: KITTI reader (public test dataset) | Done |
-| Input: Axis A adapter (`scan_msgs/Scan`) | Not started |
+| Input: Axis A adapter (`/axis_a/cloud` + `/axis_a/imu`) | Not started |
 | Filtering (range crop, ground removal, voxel grid) | Done |
 | Local map | In progress |
 | Motion prediction and deskew | Not started |
@@ -242,9 +204,59 @@ For each 100 ms of LiDAR data it does five things.
 
 ---
 
-## Axis D
+## Axis D: localisation and tests
 
-_To be completed by the Axis D team._
+### What it does
+
+Axis D makes the van find itself on the map built in phase 1, live, and measures whether the
+5 cm goal is reached. It does three things.
+
+1. Scan-to-map ICP. The live scan goes through the same filter as in Axis B (the `ScanFilter` of
+   Axis B is reused as it is). Then it is matched against the stored map, not against the previous
+   scan. The first guess is the previous pose plus the motion model. Unlike Axis B, errors do not
+   add up, because every scan is compared with the same fixed map.
+2. Relocalisation. At start the van does not know where it is, so there is no previous pose. Scan
+   Context compares the current scan with the descriptor database from Axis C and finds the place
+   on the map. The same mechanism recovers from a lost track during a drive.
+3. Measurement. Two numbers decide whether the project succeeds: the pose error against the GPS
+   reference, and the computing time per scan, which must stay under 100 ms on the onboard
+   computer.
+
+Measuring is kept in Axis D on purpose: the person who measures must not be the person who tunes
+the matching parameters.
+
+### Tests across the project
+
+Because Axis D has little code yet, the team also helps Axis A and Axis B with tests. For Axis B
+the idea is:
+
+| Test | What it checks |
+|---|---|
+| Unit tests (GoogleTest, run with `ctest`) | each class of Axis B alone: data types, filters, KITTI reader, local map |
+| KITTI sequences | drift of the Axis B trajectory against the true path (target: below 2 %) |
+| Replay of the company recording | the Axis A to Axis B chain works on real data: time stamps, gaps, invalid points |
+| Timing | time per scan stays under 100 ms |
+
+### Interfaces
+
+| Direction | Format | Content |
+|---|---|---|
+| In | Format 3 from Axis C | the map and the descriptor database |
+| In | live scans | same cleaning as Axis B |
+| Out | pose of the van | 10 Hz, no GPS in the loop |
+| Out | report | pose error and time per scan |
+
+### Status (2026-12-14)
+
+| Part | Status |
+|---|---|
+| Scan-to-map ICP | Not started |
+| Relocalisation with Scan Context | Not started |
+| Accuracy and timing measurement | Not started |
+| Tests for Axis A and Axis B | In progress |
+
+Until Axis C delivers the real map, Axis D can start with any existing map, even one built from a
+public dataset.
 
 ---
 
@@ -255,7 +267,7 @@ _To be completed by the Axis D team._
 | Item | Choice |
 |---|---|
 | Language | C++17 |
-| Middleware | ROS 2 (distro to confirm with the team) |
+| Middleware | ROS 2 Jazzy (used by Axis A) |
 | Build | CMake 3.16+ (colcon for the ROS packages) |
 | Math | Eigen 3.3+ |
 | Point clouds and registration (Axis C) | PCL, `small_gicp` |
@@ -267,6 +279,7 @@ _To be completed by the Axis D team._
 ```
 SuburVAN-Project/
 ├── README.md              # this file
+├── axis_a/                # Axis A: ROS 2 node (sensors and fusion)
 ├── axis_b_odometry/       # Axis B: C++ core library + tests
 ├── axis_c_mapping/        # Axis C: ROS 2 package (map building prototype)
 ├── docs/
@@ -295,3 +308,33 @@ ros2 run axis_c_mapping gicp_odometry <output_dir> <max_scans (0 = all)> <bag1> 
 ```
 
 The output directory must already exist.
+
+### Build and run (Axis A)
+
+Needs ROS 2 Jazzy, `colcon` and the Livox message package (created by a script). Run these from
+the `axis_a/` folder.
+
+```bash
+# 1. Livox messages (once)
+mkdir -p ~/ws_lidar/src
+bash scripts/setup_livox_msgs.sh ~/ws_lidar
+
+# 2. Copy this folder into the workspace and build
+cp -r . ~/ws_lidar/src/axis_a
+cd ~/ws_lidar
+source /opt/ros/jazzy/setup.bash
+colcon build --merge-install
+source install/setup.bash
+
+# 3. Run the node (terminal 1)
+ros2 run axis_a axis_a --ros-args --params-file ~/ws_lidar/src/axis_a/config/axis_a.yaml
+
+# 4. Replay the recording (terminal 2, after sourcing the workspace)
+ros2 bag play <path_to_bag> --topics /livox/lidar /livox/imu
+
+# 5. Check (terminal 3)
+ros2 topic hz /axis_a/cloud
+```
+
+Parameters (`config/axis_a.yaml`): `window_ms`, `max_gap_ms`, `imu_offset_ns`, `frame_id`,
+`extrinsic_R`, `extrinsic_t`.

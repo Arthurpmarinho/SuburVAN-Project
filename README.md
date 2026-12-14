@@ -87,7 +87,7 @@ difference of -0.008 s at the start. The full 523 s recording is still to be tes
 
 ## Axis B: odometry
 
-Owner: Arthur (`@Arthurpmarinho`). Code: [`axis_b_odometry/`](axis_b_odometry/). Design: [`docs/design/axis_b_architecture.md`](docs/design/axis_b_architecture.md) and [`docs/design/axis_b_uml.md`](docs/design/axis_b_uml.md).
+Owner: Arthur (`@Arthurpmarinho`). Code: [`axis_b_odometry/`](axis_b_odometry/). Design: [`axis_b_odometry/docs/design/axis_b_architecture.md`](axis_b_odometry/docs/design/axis_b_architecture.md) and [`axis_b_odometry/docs/design/axis_b_uml.md`](axis_b_odometry/docs/design/axis_b_uml.md).
 
 ### What it does
 
@@ -129,7 +129,7 @@ Axis B drifts slowly over long distances; Axis C corrects that with loop closure
 | Pipeline (`Odometry`) and ROS 2 node | Not started |
 
 153 unit tests (152 pass, 1 disabled on purpose). Details, class by class, in
-[`docs/design/axis_b_architecture.md`](docs/design/axis_b_architecture.md).
+[`axis_b_odometry/docs/design/axis_b_architecture.md`](axis_b_odometry/docs/design/axis_b_architecture.md).
 
 ### Main design choices
 

@@ -5,12 +5,12 @@ small map of the last metres (ICP), 10 times per second. It reads the scans of
 Axis A (Format 1) and sends keyframes with their poses to Axis C (Format 2). Axis B does not
 correct long-term drift: that is the job of Axis C (loop closure).
 
-This document explains the idea of Axis B, how its pipeline works, the design decisions, and what
-is done in the code. The detailed class design (all UML diagrams) is in
+This document covers the idea behind Axis B, how a scan goes through the pipeline, why the main
+design choices were made, and how far the code has got. The detailed class design (all UML diagrams) is in
 [`axis_b_uml.md`](axis_b_uml.md). The code is in [`axis_b_odometry/`](../../axis_b_odometry/).
 
 Status last checked on 2026-12-12, on branch `axis-b-update` (commit `ead25cd`): 153 tests,
-152 pass and 1 is disabled on purpose (see [Known issues](#6-known-issues)). Update the tables
+152 pass and 1 is disabled on purpose. Update the tables
 in section 1 when you finish a class.
 
 Contents:
@@ -18,9 +18,6 @@ Contents:
 2. [System overview](#2-system-overview)
 3. [Pipeline, one scan](#3-pipeline-one-scan)
 4. [Design decisions](#4-design-decisions)
-5. [UML diagrams](#5-uml-diagrams)
-6. [Known issues](#6-known-issues)
-7. [Open questions for the team](#7-open-questions-for-the-team)
 
 ---
 
@@ -58,9 +55,9 @@ Planned order: finish `local_map`, then `registration`, `motion` and `keyframes`
 | datatypes | `NeighborSearch` | Done | interface; `LocalMap` implements it |
 | input | `ScanSource` | Done | interface; `next()` returns `std::optional<Scan>` |
 | input | `KittiReader` | Done | reads `velodyne/*.bin` + `times.txt` |
-| input | `AxisAScanAdapter` | Not started | turns `scan_msgs/Scan` into `Scan`: drops invalid points, converts IMU from g to m/s², applies the calibration |
+| input | `AxisAScanAdapter` | Not started | turns `/axis_a/cloud` + `/axis_a/imu` into `Scan`: drops invalid points, converts IMU from g to m/s², applies the calibration |
 | input | `Calibration` | Not started | reads the calibration file owned by Axis A |
-| input | `LivoxRawReader` | Not started | temporary; only if we need the raw bags |
+| input | `LivoxRawReader` | Not started | temporary; only if the raw bags are needed |
 | filtering | `crop_range` | Done | min/max range around the LiDAR position |
 | filtering | `voxel_downsample` | Done | |
 | filtering | `segment_ground` | Done | RANSAC plane, fixed seed |
@@ -107,7 +104,7 @@ flowchart LR
 | Absolute anchor | The map frame is the first pose of Axis B. Drift is corrected by Axis C, mainly by loop closure on the closed circuit. The GPS is only a weak anchor and sanity check in C; Axis B does not use the GPS. |
 | Data flow | Forward only. Axis B never receives corrections from C. |
 | Hardware | Mapping and localisation both run on the onboard computer (not at the same time). Mapping runs live. Budget: < 100 ms per scan. Fallback: record during mapping and run B afterwards. |
-| Input (Format 1) | ROS 2 topic `/axis_a/scan`, message `scan_msgs/Scan`: header stamp = start of the sweep, `PointCloud2` with `x, y, z, t` (t in seconds since the start of the sweep), raw IMU samples in g. Axis A does not drop invalid points and its calibration is still the identity, so our adapter does the cleaning. |
+| Input (Format 1) | Two ROS 2 topics from Axis A (changed 2026-12-13): `/axis_a/cloud` (`PointCloud2` with `x, y, z, t`; `t` in seconds since the start of the sweep; header stamp = start of the sweep) and `/axis_a/imu` (raw IMU in g, with corrected time stamps). Our adapter joins them: it takes the IMU samples that fall inside the sweep. Axis A does not drop invalid points and its calibration is still the identity, so the adapter does the cleaning. |
 | Output (Format 2) | Keyframes: pose `T_map_vehicle`, cloud in the vehicle frame, time, status (`OK`, `DEGRADED`, `RESET`). Exact message still to agree with Axis C. |
 | Language | C++17 (the team's constraint, decided 2026-11-24). The earlier Python prototype (branch `axis-b-uml-update`) is only a reference now; its tests were ported. |
 
@@ -163,66 +160,28 @@ local map and the next keyframe is marked `RESET`. The state diagram is in secti
 
 ## 4. Design decisions
 
-Each decision comes with its reason.
+### How a scan is matched
 
-1. Register every scan, not one in ten. At 10 Hz the motion between scans is small, so the constant-velocity guess is good even when the van brakes (a 3 m/s² brake gives a guess error of a few cm, which ICP corrects easily).
-2. The initial guess comes from the previous ICP result. Detecting objects to estimate motion would already be a registration, too expensive inside 100 ms.
-3. The IMU is optional. Accelerometer drift grows with time squared, so it cannot be an absolute anchor. The gyroscope is very good over 100 ms and helps in curves.
-4. Scan-to-local-map, not scan-to-scan. A denser reference makes ICP converge in fewer iterations and drift less. The map is bounded, so the cost per scan stays constant over the whole circuit.
-5. B does not correct drift. It cannot measure its own error without an external reference. The feedback loop lives in Axis C (loop closure).
-6. The origin is the first pose, found by `Initializer`. Roll and pitch come from IMU gravity while the van is stopped at the start, yaw = 0. `Initializer` waits until the van has been still for about 2 s. If the van never stops, or there is no IMU (KITTI), it starts with roll = pitch = 0.
-7. Keyframe 2 m / 30°. Starting values, tuned later. Agreed with Axis C; kept in the config.
-8. When ICP fails, B keeps the prediction and flags the scan as degraded. Axis C can down-weight those keyframes. A degraded scan never goes into the local map, so a bad scan cannot spoil it. After 5 degraded scans in a row B is `LOST`: it resets the local map at the extrapolated pose and marks the next keyframe `RESET`.
-9. All tunable numbers live in a config file, so experiments only change one file.
-10. The core of Axis B does not depend on ROS. `AxisAScanAdapter` converts each `scan_msgs/Scan` into a `Scan`; the rest of B only knows `Scan`. Offline, scans can also come from KITTI or rosbags. If the input format changes, only the adapter changes.
-11. One class per block, each block owns its state. `Odometry` only calls the blocks in order. To swap a block (for example GICP instead of KISS-ICP), write a new class with the same methods.
-12. C++17 from the start (2026-11-24). It is the team's constraint and avoids porting later. Eigen for the maths, a KD-tree library for the local map. `Pose`/`Motion` reject non-rotations; `Scan`, `Keyframe` and `ImuSample` own copies of their data and cannot be changed after creation.
+Every scan is registered, not one in ten. At 10 Hz the van moves very little between two scans, so repeating the last motion gives a good first guess, even during braking. A brake of 3 m/s² puts the guess off by a few centimetres, and ICP corrects that. Estimating the motion by detecting objects was rejected, since it would already be a registration and would not fit in 100 ms.
 
----
+The first guess comes from the previous ICP result. The IMU is optional. The error of an accelerometer grows with the square of time, so it is not used as an anchor. The gyroscope stays accurate over 100 ms and is used in curves when it is available. B also runs without any IMU, as with KITTI.
 
-## 5. UML diagrams
+Each scan is matched against a local map and not against the previous scan. A denser reference lets ICP converge in fewer iterations and drift less. The map only covers the last metres, so the time per scan does not grow along the circuit.
 
-All class, state and sequence diagrams are in [`docs/design/axis_b_uml.md`](axis_b_uml.md):
+### What B does not do
 
-1. Overview: the packages (one per folder) and their classes, with `pipeline` on top.
-2. Each package in detail.
-3. Complete class diagram.
-4. One scan, step by step: tracking states and the order of the calls.
-5. to 7. What changed after the design review (2026-11-16), after reading the Axis A guide (2026-11-24) and after the first C++ implementation (2026-12-12).
+B does not correct drift. Without an external reference it has no way of measuring its own error, so that is left to Axis C, by loop closure. The data flows only from B to C.
 
-The diagrams use C++ types and show the real constructors and methods of the classes already written.
+### Start, failures and keyframes
 
-To edit a diagram, copy the block into [mermaid.live](https://mermaid.live) to see
-changes live, then paste it back. VS Code with the *Markdown Preview Mermaid Support* extension
-also previews them.
+The origin of the map is the first pose. `Initializer` waits until the van has been still for about 2 s, then takes roll and pitch from gravity in the IMU and sets yaw to 0. If the van never stops, or if there is no IMU, roll and pitch are set to 0.
 
----
+When ICP fails, the prediction is kept and the scan is marked as degraded. Axis C can give less weight to those keyframes. Degraded scans are not added to the local map. After 5 degraded scans in a row B is `LOST`, the local map is reset at the extrapolated pose and the next keyframe is marked `RESET`.
 
+A keyframe is made every 2 m or 30°. Both values are starting points, to be tuned, and were agreed with Axis C.
 
-
-## 6. Known issues
-
-- Disabled test `SegmentGroundEdge.DISABLED_ACeilingBiggerThanTheFloorIsNotChosenAsGround`:
-  `segment_ground` does not know where the sensor is, so in a tunnel a big ceiling can be chosen
-  as the ground. Open design question; ground is kept in ICP by default, so it does not block ICP.
-- The KD-tree library for `LocalMap::nearest` not chosen yet (nanoflann or the one in small_gicp).
-
----
-
-## 7. Open questions for the team
-
-### Format 1, from A to B
-- Vehicle frame convention (x forward, y left, z up?) and origin. Does A remove the van's body?
-- LiDAR-IMU clock offset (A should publish corrected stamps) and the calibration, still the identity.
-- How is a LiDAR dropout signalled?
-
-### Format 2, from B to C
-- Does C need the pose of every scan, or only keyframe poses?
-- Keyframe time is `timestamp_ns` (integer ns, start of the sweep), the same rule as inside B. To be confirmed with C.
-- Exact ROS 2 message for keyframes.
-
-### Team
-- ROS 2 distribution: the Axis A guide uses Jazzy, the mid-term slides say Lyrical. To be fixed by the team.
-- With only a low-quality GPS, what is the reference for the 5 cm accuracy target?
-
-How to build, run the tests and the code style: [`axis_b_odometry/README.md`](../../axis_b_odometry/README.md).
+| Choice | Why |
+|---|---|
+| C++17, decided 2026-11-24 | team constraint, and a later port is avoided |
+| One class per block | another ICP can be tried by writing one new class |
+| Core without ROS, only `AxisAScanAdapter` knows Axis A's format | if Axis A changes its output again, only the adapter changes |

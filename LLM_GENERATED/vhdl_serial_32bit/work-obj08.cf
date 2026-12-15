@@ -1,0 +1,31 @@
+v 4
+file . "tb/tb_serial_channel.vhd" "6f738c02b8180e891524af11b50e56da950343d5" "20261215095250.664":
+  entity tb_serial_channel at 3( 138) + 0 on 43;
+  architecture sim of tb_serial_channel at 12( 291) + 0 on 44;
+file . "src/serial_channel.vhd" "fa3d8cca722bf79b9a17dea1b849533e03fcb393" "20261215095250.662":
+  entity serial_channel at 3( 157) + 0 on 41;
+  architecture rtl of serial_channel at 35( 1169) + 0 on 42;
+file . "src/link_watchdog.vhd" "c7d8bb3830e77325d1195ecb32071f46a2e48a20" "20261215095250.661":
+  entity link_watchdog at 3( 135) + 0 on 39;
+  architecture rtl of link_watchdog at 18( 494) + 0 on 40;
+file . "src/frame_decoder.vhd" "42e05b9d8237402c64de96e41fa464c55630a840" "20261215095250.661":
+  entity frame_decoder at 6( 388) + 0 on 37;
+  architecture rtl of frame_decoder at 37( 1564) + 0 on 38;
+file . "src/uart_rx.vhd" "9e91118bd1726cfeced33b089a36a86f466f38be" "20261215095250.659":
+  entity uart_rx at 5( 306) + 0 on 35;
+  architecture rtl of uart_rx at 27( 913) + 0 on 36;
+file . "src/baud_tick_gen.vhd" "93b8dc5e65c22d1554887361df659a2903dadd09" "20261215095250.654":
+  entity baud_tick_gen at 3( 139) + 0 on 33;
+  architecture rtl of baud_tick_gen at 18( 410) + 0 on 34;
+file . "src/serial_pkg.vhd" "21decd3650f2f5b5a6a11c731f2e85d725ae30fb" "20261215095250.653":
+  package serial_pkg at 5( 301) + 0 on 31 body;
+  package body serial_pkg at 23( 1077) + 0 on 32;
+file . "src/pose_pair_compare.vhd" "16a0f63bb04fcd8c2547e6e365db9ab239469b78" "20261215095243.165":
+  entity pose_pair_compare at 12( 833) + 0 on 25;
+  architecture rtl of pose_pair_compare at 35( 1671) + 0 on 26;
+file . "src/pose_voter.vhd" "d26d475883f2d31f58ec141811a11cc54bf855b4" "20261215095243.167":
+  entity pose_voter at 22( 1420) + 0 on 27;
+  architecture rtl of pose_voter at 53( 2596) + 0 on 28;
+file . "tb/tb_pose_voter.vhd" "4f12ec61aa28fa026143e8c22c5f130dea57d789" "20261215095243.169":
+  entity tb_pose_voter at 2( 94) + 0 on 29;
+  architecture sim of tb_pose_voter at 10( 218) + 0 on 30;

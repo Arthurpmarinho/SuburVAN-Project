@@ -3,7 +3,10 @@
 -- Step 1: distance between every pair of poses
 --           position distance = |x1-x2| + |y1-y2|     (simple "sum of absolute differences")
 --           heading distance  = |yaw1-yaw2|, corrected for the +-180 degree wrap-around
+--
 -- Step 2: a pair "agrees" if both Procs are alive and both distances are below the tolerances
+--
+--
 -- Step 3: decide (2-out-of-3 voting):
 --           3 alive, all agree          -> VALID,    use A
 --           3 alive, one odd one out    -> DEGRADED, use a Proc of the agreeing pair, flag the odd one
@@ -11,7 +14,7 @@
 --           1 alive                     -> DEGRADED  (no cross-check at all)
 --           anything else               -> INVALID
 --
--- Units: x and y in pose units (e.g. cm), yaw in 0.01 degree, range -18000..+18000.
+--
 -- "spread" (sum of the three pair distances) is only meaningful when all three Procs are alive.
 -- state codes: 00 = VALID, 01 = DEGRADED, 11 = INVALID (same numbers as the STATUS byte 0, 1, 3).
 -- sel codes:   00 = A, 01 = B, 10 = C, 11 = none.
